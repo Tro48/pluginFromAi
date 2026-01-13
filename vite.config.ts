@@ -1,6 +1,7 @@
 import { defineConfig } from "vite";
 
 import react from "@vitejs/plugin-react"; 
+import macros from 'unplugin-parcel-macros';
 
 import { cep, CepOptions, runAction } from "vite-cep-plugin";
 import cepConfig from "./cep.config";
@@ -23,7 +24,7 @@ const isPackage = process.env.ZXP_PACKAGE === "true" || isMetaPackage;
 const isServe = process.env.SERVE_PANEL === "true";
 const action = process.env.BOLT_ACTION;
 
-let input: { [key: string]: string } = {};
+const input: { [key: string]: string } = {};
 cepConfig.panels.map((panel) => {
   input[panel.name] = path.resolve(root, panel.mainPath);
 });
@@ -47,6 +48,7 @@ if (action) runAction(config, action);
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [
+    macros.vite(),
     react(), 
     cep(config),
   ],
@@ -73,7 +75,11 @@ export default defineConfig({
     rollupOptions: {
       input,
       output: {
-        manualChunks: {},
+        manualChunks(id) {
+          if (/macro-(.*)\.css$/.test(id) || /@react-spectrum\/s2\/.*\.css$/.test(id)) {
+            return 's2-styles';
+          }
+        },
         // esModule: false,
         preserveModules: false,
         format: "cjs",

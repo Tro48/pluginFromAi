@@ -11,12 +11,17 @@
     "zip": "rimraf dist/* && tsc -p \"tsconfig-build.json\" && cross-env ZIP_PACKAGE=true vite build --watch false",
     "serve": "cross-env SERVE_PANEL=true vite preview",
     "symlink": "cross-env BOLT_ACTION=symlink vite",
+    "lint": "eslint .",
     "delsymlink": "cross-env BOLT_ACTION=delsymlink vite"
   },
   "dependencies": {
-    "@adobe/spectrum-css": "^3.0.0",
+    "@react-spectrum/s2": "^1.0.0",
+    "eslint": "^9.39.2",
+    "prettier": "^3.7.4",
     "react": "^19.1.0",
-    "react-dom": "^19.1.0"
+    "react-dom": "^19.1.0",
+    "react-router-dom": "^7.12.0",
+    "unplugin-parcel-macros": "^0.1.1"
   },
   "devDependencies": {
     "@babel/core": "^7.19.0",
@@ -45,6 +50,8 @@
     "babel-preset-env": "^1.7.0",
     "core-js": "3",
     "cross-env": "^7.0.3",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "eslint-plugin-react-refresh": "^0.4.20",
     "fs-extra": "^10.0.0",
     "rimraf": "^3.0.2",
     "rollup": "^4.42.0",
@@ -56,6 +63,7 @@
     "types-for-adobe": "^7.2.3",
     "types-for-adobe-extras": "^0.0.9",
     "typescript": "^5.8.3",
+    "typescript-eslint": "^8.35.1",
     "vite": "^6.3.5",
     "vite-cep-plugin": "^2.2.0"
   }

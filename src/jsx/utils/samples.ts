@@ -3,7 +3,6 @@ export const helloVoid = (): void => {
 };
 export const helloError = (str: string) => {
   // Intentional Error for Error Handling Demonstration
-  //@ts-ignore
   throw new Error(`We're throwing an error`);
 };
 
