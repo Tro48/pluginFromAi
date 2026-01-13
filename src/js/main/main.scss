@@ -1,1 +1,20 @@
 @use "../variables.scss" as *;
+
+.main {
+    display: flex;
+    flex-direction: column;
+    inline-size: 100%;
+    block-size: 100vh;
+    background-color: $bgcolor;
+    padding: 10px;
+}
+
+.addDataBaseBlock {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 10px;
+    gap: 10px;
+    border-bottom: 1px solid $highlight;
+}
