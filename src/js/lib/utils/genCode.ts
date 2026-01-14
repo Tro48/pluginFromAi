@@ -112,8 +112,15 @@ export type BarcodeType =
   | 'upce'
   | 'upcecomposite';
 
+  interface GenerateCode {
+    rotate: 'N' | 'R' | 'L' | 'I'
+    value: string
+    type: BarcodeType | 'number'
+    includetext: boolean
+    backgroundcolor: string
+  }
 
-export function generateCode(rotate: 'N' | 'R' | 'L' | 'I' = 'N', value: string, type: BarcodeType | 'number', includetext: boolean = false, backgroundcolor: string = '#ffffff'): string | number {
+export function generateCode({rotate = 'N', value, type, includetext = false, backgroundcolor = '#ffffff'}: GenerateCode): string {
   if (type === 'number') {
     return value;
   }

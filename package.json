@@ -15,9 +15,11 @@
     "delsymlink": "cross-env BOLT_ACTION=delsymlink vite"
   },
   "dependencies": {
+    "@extendscript/csinterface": "^1.0.1",
     "@react-spectrum/s2": "^1.0.0",
     "bwip-js": "^4.8.0",
     "eslint": "^9.39.2",
+    "papaparse": "^5.5.3",
     "prettier": "^3.7.4",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
@@ -42,6 +44,7 @@
     "@rollup/plugin-replace": "^6.0.2",
     "@types/fs-extra": "^9.0.13",
     "@types/node": "^16.11.7",
+    "@types/papaparse": "^5.5.2",
     "@types/react": "^19.1.6",
     "@types/react-dom": "^19.1.6",
     "@types/trusted-types": "^2.0.2",
