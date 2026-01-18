@@ -7,7 +7,7 @@ import { cep, CepOptions, runAction } from "vite-cep-plugin";
 import cepConfig from "./cep.config";
 import path from "path";
 import { extendscriptConfig } from "./vite.es.config";
-
+import tailwindcss from '@tailwindcss/vite'
 const extensions = [".js", ".ts", ".tsx"];
 
 const devDist = "dist";
@@ -51,9 +51,10 @@ export default defineConfig({
     macros.vite(),
     react(), 
     cep(config),
+    tailwindcss(),
   ],
   resolve: {
-    alias: [{ find: "@esTypes", replacement: path.resolve(__dirname, "src") }],
+    alias: [{ find: "@", replacement: path.resolve(__dirname, "./src") }],
   },
   root,
   clearScreen: false,

@@ -110,20 +110,26 @@ export type BarcodeType =
   | 'upca'
   | 'upcacomposite'
   | 'upce'
-  | 'upcecomposite';
+  | 'upcecomposite'
+  | 'number'
 
-  interface GenerateCode {
-    rotate: 'N' | 'R' | 'L' | 'I'
+  export type Rotate = 'N' | 'R' | 'L' | 'I'
+
+  export interface GenerateCode {
+    rotate: Rotate
     value: string
-    type: BarcodeType | 'number'
+    type: BarcodeType
     includetext: boolean
-    backgroundcolor: string
+    backgroundcolor: string,
+    color: string
+    width: number
+    height: number
   }
 
-export function generateCode({rotate = 'N', value, type, includetext = false, backgroundcolor = '#ffffff'}: GenerateCode): string {
+export function generateCode({rotate = 'N', value, type, includetext = false, backgroundcolor = '#ffffff', color = '#000', width, height}: GenerateCode): string {
   if (type === 'number') {
-    return value;
+    return `<div class=${rotate}>${value}</div>`;
   }
 
-  return toSVG({ bcid: type, text: value, rotate, includetext, textxalign:  'center', backgroundcolor});
+  return toSVG({ bcid: type, text: value, rotate, includetext, textxalign:  'center', backgroundcolor, paddingwidth: 5, paddingheight: 5, barcolor: color, textcolor: color, width, height});
 }

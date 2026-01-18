@@ -1,0 +1,85 @@
+
+.main {
+    display: flex;
+    flex-direction: column;
+    inline-size: 100%;
+    block-size: 100vh;
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 100%;
+    padding: 5px;
+    font-family: inherit, sans-serif;
+    font-size: 18px;
+    font-weight: normal;
+}
+
+.tabBlock {
+    inline-size: 100%;
+    block-size: 100%;
+}
+
+.tabList {
+    inline-size: 100%;
+    border-radius: 0;
+}
+
+.tabItem {
+    border-radius: 0;
+}
+
+.section {
+    inline-size: 100%;
+    block-size: 100%;
+}
+
+.sectionSettings {
+    display: flex;
+}
+
+.settingsBlock {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    inline-size: 100%;
+    padding: 10px;
+}
+
+.selectBlock {
+    flex-direction: column;
+    gap: 5px;
+    align-items: center;
+}
+
+.previewBlock {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    inline-size: 100%;
+    block-size: 200px;
+    background-color: var(--ai-text-muted);
+    padding: 5px;
+    color: black;
+    overflow: hidden;
+}
+
+.N {
+    rotate: 0;
+}
+.R {
+    rotate: 90deg;
+}
+.L {
+    rotate: -90deg;
+}
+.I {rotate: 180deg;}
+
+
+.codePositionBtGrup {
+    display: flex;
+    gap: 15px;
+}

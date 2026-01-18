@@ -1,11 +1,81 @@
+import { BarcodeType, GenerateCode, generateCode, Rotate } from "@/js/lib/utils/genCode";
+import baseSettings from '@/settings.json';
+import { CheckedState } from "@radix-ui/react-checkbox";
+import { CornerLeftUp, CornerRightUp } from 'lucide-react';
 import Papa from "papaparse";
 import type { ChangeEvent } from "react";
 import { useEffect, useState } from "react";
-import { generateCode } from "../lib/utils/genCode";
-import "./main.scss";
+import { ButtonUI } from "../components/ui/ButtonUI/ButtonUI";
+import { Checkbox } from "../components/ui/Checkbox/checkbox";
+import { Label } from "../components/ui/Label/label";
+import {
+  NativeSelect,
+  NativeSelectOption
+} from "../components/ui/SelectUi/native-select";
+import { Separator } from "../components/ui/SeparatorUI/separator";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/ui/TabsUI/Tabs";
+import "./main.css";
+
+const getDefValue = (type:BarcodeType):string=> {
+  switch (true) {
+    case type === 'number':
+      return '1'
+    case type === 'datamatrix':
+      return 'datamatrix'
+    case type === 'ean8':
+      return '1234567'
+    case type === 'ean13':
+      return '111111111111'
+    case type === 'code128':
+      return 'fdgdfhdftg4354dfdf'
+    default:
+      return '123'
+  }
+}
+
+const getRotate = (rotate : 'left' | 'Right', oldPosition: Rotate): Rotate => {
+  const positionList: Rotate[] = ['N', 'L', 'I', 'R'];
+  const index = positionList.indexOf(oldPosition);
+  switch (true) {
+    case index === 0 && rotate === 'left':
+      return positionList[3]
+    case index === 3 && rotate === 'Right':
+      return positionList[0]
+    case rotate === "Right":
+      return positionList[index + 1]
+    case rotate === "left":
+      return positionList[index - 1]
+    default:
+      return 'N'
+  }  
+}
+
+const init = ():GenerateCode => {
+  const settingsJson = localStorage.getItem('settingsCode');
+  if (settingsJson) {
+    return JSON.parse(settingsJson);
+  } else {
+    localStorage.setItem('settingsCode', JSON.stringify(baseSettings));
+    return baseSettings as GenerateCode;
+  }
+}
 
 export const App = () => {
   const [db, setDb] = useState<string[][]>([]);
+  const [codePreview, setCodePreview] = useState<string>('');
+  const [includetext, setIncludetext] = useState(true);
+  const [settings, setSettings] = useState<GenerateCode>(init());
+  const [typeCode, setTypeCode] = useState<BarcodeType>(settings.type);
+  const [rotate, setRotate] = useState(settings.rotate);
+  const handleSelectChange = (event) => {
+    setTypeCode(event.target.value);
+  }
+  const handlePushButtonLeft = () => {
+    setRotate(getRotate('left', init().rotate))
+  }
+  const handlePushButtonRight = () => {
+    setRotate(getRotate('Right', init().rotate))
+  }
   // const [mapping, setMapping] = useState({}); // { "VDP_QR": "Column_Name" }
   const [codeList, setCodeList] = useState<string[]>([]);
   // const csInterface = new CSInterface();
@@ -76,22 +146,69 @@ export const App = () => {
     // Финальное сохранение
     // csInterface.evalScript(`saveFinalPDF("/C/Output/Result_2026.pdf")`);
   };
-  useEffect(() => {
-    console.log("db", db);
-  }, [db]);
+  useEffect(()=>{
+      localStorage.setItem('settingsCode', JSON.stringify({...settings, value: getDefValue(typeCode), type: typeCode, includetext, rotate}));
+      setSettings(init());
+  },[typeCode, includetext, rotate])
+
+    useEffect(() => {
+    if(!settings) return;
+    setCodePreview(generateCode({...settings, width: 50, height: 50}))
+  }, [settings]);
 
   return (
-    <div className="main">
-      <h1 className="header">VDGenerator</h1>
-      <section className="sectionSettings">
-        <h3 className="sectionHeader"> настройки</h3>
-        <div className="sectionData"></div>
+    <div className="text-muted bg-foreground main">
+      <h1 className="bg-card-foreground text-muted header">VDGenerator</h1>
+      <Tabs defaultValue="settings" className="tabBlock gap-0">
+        <TabsList className="tabList">
+          <TabsTrigger value="settings" className="tabItem">Настройки</TabsTrigger>
+          <TabsTrigger value="bd" className="tabItem">База Данных</TabsTrigger>
+        </TabsList>
+        <TabsContent value="settings" className="section sectionSettings">
+          <div className="settingsBlock">
+            <div className="flex selectBlock">
+              <Label htmlFor="select">Выбрать тип данных:</Label>
+              <NativeSelect id="select" value={typeCode} onChange={handleSelectChange}>
+                <NativeSelectOption value="number" >Текст или числа</NativeSelectOption>
+                <NativeSelectOption value="datamatrix" >Datamatrix</NativeSelectOption>
+                <NativeSelectOption value="ean8" >Ean-8</NativeSelectOption>
+                <NativeSelectOption value="ean13" >Ean-13</NativeSelectOption>
+                <NativeSelectOption value="code128" >Ean-128</NativeSelectOption>
+              </NativeSelect>
+            </div>
+            <div className="flex gap-2">
+              <Label htmlFor="textVisible">Отображать текст ШК:</Label>
+              <Checkbox id="textVisible" disabled={typeCode === 'number' || typeCode === 'datamatrix'} checked={includetext} onCheckedChange={(e)=>setIncludetext(e as CheckedState as boolean)} />
+            </div>
+          </div>
+          <Separator orientation="vertical"/>
+          <div className="settingsBlock">
+            <div className="previewBlock" dangerouslySetInnerHTML={{ __html: codePreview }}/>
+            <div className="codePositionBtGrup">
+              <ButtonUI onClick={handlePushButtonLeft} variant={'outline'}>
+                <CornerLeftUp/>
+              </ButtonUI>
+              <ButtonUI onClick={handlePushButtonRight} variant={'outline'}>
+                <CornerRightUp/>
+              </ButtonUI>
+            </div>
+          </div>
+        </TabsContent>
+        <TabsContent value="bd"  className="section">
+          bd
+        </TabsContent>
+      </Tabs>
+      {/* <section className="section">
+        <h3 className=""> настройки</h3>
+        <div className="">
+          <ButtonUI variant={'link'}>fgfdgdf</ButtonUI>
+        </div>
       </section>
-      <section className="sectionDB">
-        <h3 className="sectionHeader"> база данных</h3>
-        <div className="sectionData"></div>
+      <section className="section">
+        <h3 className=""> база данных</h3>
+        <div className=""></div>
       </section>
-      <section className="sectionGenerate"></section>
+      <section className=""></section> */}
       {/* <input type="file" onChange={handleFileUpload} /> */}
       {/* {db.length > 0 && Object.keys(db[0]).map(col => (
                 <button key={col} onClick={() => bindFrame(col)}>Привязать {col}</button>
