@@ -120,16 +120,18 @@ export type BarcodeType =
     value: string
     type: BarcodeType
     includetext: boolean
-    backgroundcolor: string,
+    backgroundcolor?: string,
     color: string
     width: number
     height: number
+    transparent?: boolean
+    fontSize?: number
   }
 
-export function generateCode({rotate = 'N', value, type, includetext = false, backgroundcolor = '#ffffff', color = '#000', width, height}: GenerateCode): string {
+export function generateCode({rotate = 'N', value, type, includetext = false, backgroundcolor = '#ffffff', color = '#000', width, height, fontSize}: GenerateCode): string {
   if (type === 'number') {
-    return `<div class=${rotate}>${value}</div>`;
+    return `<div class=${rotate} style="color: ${color}; background-color: ${backgroundcolor}; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: ${fontSize}px; font-weight: bold;">${value}</div>`;
   }
 
-  return toSVG({ bcid: type, text: value, rotate, includetext, textxalign:  'center', backgroundcolor, paddingwidth: 5, paddingheight: 5, barcolor: color, textcolor: color, width, height});
+  return toSVG({ bcid: type, text: value, rotate, includetext, textsize: fontSize, textxalign:  'center', backgroundcolor, paddingwidth: 5, paddingheight: 5, barcolor: color, textcolor: color, width, height });
 }

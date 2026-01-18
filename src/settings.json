@@ -3,7 +3,8 @@
       "value": "0",
       "type": "number",
       "includetext": false,
-      "backgroundcolor": "#fff",
-      "color": "#000"
-    
+      "backgroundcolor": null,
+      "color": "#000000",
+      "transparent": true,
+      "fontSize": 12
 }

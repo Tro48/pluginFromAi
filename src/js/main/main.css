@@ -44,15 +44,38 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 5px;
     inline-size: 100%;
     padding: 10px;
 }
 
 .selectBlock {
     flex-direction: column;
-    gap: 5px;
+    gap: 10px;
     align-items: center;
+}
+
+.label {
+    inline-size: 100%;
+    align-content: flex-start;
+}
+
+.codeColorGrupp {
+    display: flex;
+    inline-size: 90%;
+    justify-content: center;
+}
+
+.codeColorGrupp > label,
+.codeColorGrupp > div {
+    inline-size: 50%;
+}
+
+.codeColorGrupp > div {
+    min-inline-size: 130px;
+}
+
+.codeColorGrupp > div > input {
+    inline-size: 50px;
 }
 
 .previewBlock {
@@ -60,9 +83,9 @@
     justify-content: center;
     align-items: center;
     inline-size: 100%;
-    block-size: 200px;
+    block-size: 230px;
     background-color: var(--ai-text-muted);
-    padding: 5px;
+    padding: 10px;
     color: black;
     overflow: hidden;
 }
