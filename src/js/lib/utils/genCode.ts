@@ -125,7 +125,7 @@ export type BarcodeType =
     width: number
     height: number
     transparent?: boolean
-    fontSize?: number
+    fontSize: number
   }
 
 export function generateCode({rotate = 'N', value, type, includetext = false, backgroundcolor = '#ffffff', color = '#000', width, height, fontSize}: GenerateCode): string {

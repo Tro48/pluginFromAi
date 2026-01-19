@@ -1,0 +1,72 @@
+.custom-select {
+    position: relative;
+    min-inline-size: 150px;
+    font-family: Arial, sans-serif;
+    outline: none;
+  }
+  
+  .select-box {
+    padding: 5px;
+    border: 1px solid var(--color);
+    cursor: pointer;
+    background-color: var(--color);
+    border-radius: 5px;
+    transition: border-color 0.2s;
+  }
+  
+  .select-box:hover {
+    border-color: #888;
+  }
+  
+  /* Контейнер для анимации */
+  .options-container {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-5px);
+    transition: 
+      opacity 0.3s ease,
+      transform 0.3s ease,
+      visibility 0.3s;
+    z-index: 1000;
+    margin-top: 2px;
+  }
+  
+  .options-container.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+  
+  .options {
+    border: 1px solid var(--color);
+    background-color: var(--color);
+    border-radius: 4px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    max-height: 200px;
+    overflow-y: auto;
+  }
+  
+  .option {
+    padding: 10px;
+    cursor: pointer;
+    transition: background-color 0.15s;
+  }
+  
+  .option:hover,
+  .option.focused {
+    background-color: #f0f0f0;
+  }
+  
+  .option.selected {
+    font-weight: bold;
+    background-color: #f0f0f0;
+  }
+  
+  .option:active {
+    background-color: #f0f0f0;
+  }
+  

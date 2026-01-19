@@ -59,15 +59,23 @@ button:focus {
     transition: transform 0.3;
 }
 
+#app {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    block-size: fit-content;
+}
+
 .main {
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    gap: 10px;
-    padding: 5px;
-    inline-size: 100vw;
+    /* gap: 10px; */
+    /* padding: 5px; */
+    inline-size: fit-content;
     block-size: fit-content;
+    overflow-x: hidden;
 }
 
 .bdSection {
@@ -77,6 +85,7 @@ button:focus {
     gap: 5px;
     inline-size: 100%;
     block-size: 100%;
+    padding-top: 5px;
 }
 
 .bdForm {
@@ -153,16 +162,44 @@ button:focus {
 
 .settingsSection {
     display: flex;
-    gap: 5px;
     inline-size: 100%;
     justify-content: space-between;
-    padding: 5px;
+    padding: 10px;
 } 
 
 .settingsBlock {
     display: flex;
     flex-direction: column;
+    align-items: center;
     gap: 5px;
+}
+
+.settingsBlockItem {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    inline-size: 100%;
+}
+
+.colorInputGrup {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.colorInput{
+    inline-size: 50px;
+    block-size: 35px;
+    border: none;
+    margin: none;
+    background: transparent;
+    cursor: pointer;
+}
+
+.colorInput:focus {
+    outline: none;
+    border: none;
 }
 
 .codePositionBtGrup > button:last-child {
@@ -175,7 +212,7 @@ button:focus {
     align-items: center;
     padding: 15px;
     inline-size: 200px;
-    block-size: 200px;
+    block-size: 240px;
     background-color: var(--color);
     border-radius: 10px;
 }

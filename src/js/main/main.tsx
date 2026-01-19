@@ -3,6 +3,7 @@ import { CornerLeftUp, CornerRightUp } from 'lucide-react';
 import type { ChangeEvent } from "react";
 import { useEffect, useState } from "react";
 import "./main.css";
+import CustomSelect from "../components/CustomSelect/CustomSelect";
 
 const baseSettings: GenerateCode = {
   rotate: "N",
@@ -78,8 +79,36 @@ export const App = () => {
   const [fontSize, setFontSize] = useState<number>(settings.fontSize as number);
   const [isGenerate, setIsGenerate] = useState(false);
 
-  const handleSelectChange = (event:ChangeEvent<HTMLSelectElement>):void => {
-    setTypeCode(event.target.value as BarcodeType);
+  const codeTypesList = [
+    {value: 'number', label:'Текст или числа'},
+    {value: 'datamatrix', label:'Datamatrix'},
+    {value: 'ean8', label:'Ean-8'},
+    {value: 'ean13', label:'Ean-13'},
+    {value: 'code128', label:'Ean-128'},
+  ]
+  const textSizeList = [
+    {value: 8, label:'8px'},
+    {value: 12, label:'12px'},
+    {value: 14, label:'14px'},
+    {value: 16, label:'16px'},
+    {value: 18, label:'18px'},
+    {value: 24, label:'24px'},
+  ]
+  const textSizeListXl = [
+    {value: 16, label:'16px'},
+    {value: 24, label:'24px'},
+    {value: 28, label:'28px'},
+    {value: 32, label:'32px'},
+    {value: 36, label:'36px'},
+    {value: 48, label:'48px'},
+  ]
+
+  const handleSelectChange = (value:BarcodeType):void => {
+    const actualFontSize = init()
+    if(value !== 'number' && actualFontSize.fontSize > 24) {
+      setFontSize(24)
+    }
+    setTypeCode(value);
   }
   const handlePushButtonLeft = () => {
     setRotate(getRotate('left', init().rotate))
@@ -261,46 +290,38 @@ export const App = () => {
       </section>
       <section className="settingsSection">
         <div className="settingsBlock">
-          <div className="selectBlock">
-            <label className="label" htmlFor="select">Выбрать тип данных:</label>
-            <select id="select" value={typeCode} onChange={handleSelectChange}>
-              <option value="number" >Текст или числа</option>
-              <option value="datamatrix" >Datamatrix</option>
-              <option value="ean8" >Ean-8</option>
-              <option value="ean13" >Ean-13</option>
-              <option value="code128" >Ean-128</option>
-            </select>
+          <div className="settingsBlockItem selectBlock">
+            <label className="label">Выбрать тип данных:</label>
+            <CustomSelect options={codeTypesList} value={typeCode} onChange={handleSelectChange}/>
           </div>
-          <div className="textVisibleBlock">
+          <div className="settingsBlockItem textVisibleBlock">
             <label className="label" htmlFor="textVisible">Отображать текст ШК:</label>
-            <input type="checkbox" id="textVisible" disabled={typeCode === 'number' || typeCode === 'datamatrix'} checked={includetext} onChange={(e)=>setIncludetext(e.target.checked as boolean)} />
+            <input type="checkbox" id="textVisible" disabled={typeCode === 'number' || typeCode === 'datamatrix'} checked={includetext} onChange={(e)=>setIncludetext(e.target.checked)} />
           </div>
-          <div className="selectFontSize">
-            <label className="label" htmlFor="selectFontSize">Размер текста:</label>
-            <select className="" id="selectFontSize" value={fontSize} onChange={(e)=>{setFontSize(e.target.value as unknown as number)}}>
-              <option value={8} >8px</option>
-              <option value={12} >12px</option>
-              <option value={14} >14px</option>
-              <option value={16} >16px</option>
-              <option value={18} >18px</option>
-              <option value={24} >24px</option>
-            </select>
+          <div className="settingsBlockItem selectFontSize">
+            <label className="label">Размер текста:</label>
+            {typeCode === 'number'? 
+            <CustomSelect options={textSizeListXl} value={fontSize} onChange={setFontSize}/>
+            :
+            <CustomSelect options={textSizeList} value={fontSize} onChange={setFontSize}/>
+            }
+            
           </div>
-          <div className="codeColorGrupp">
+          <div className="settingsBlockItem codeColorGrupp">
             <label className="label" htmlFor="color">Цвет кода:</label>
-            <div className="flex gap-2">
-              <input id="color" type="color" value={color} onChange={handleColorChange}/>
+            <div className="colorInputGrup">
+              <input className="colorInput" id="color" type="color" value={color} onChange={handleColorChange}/>
               <p>{color}</p>
             </div>
           </div>
-          <div className="transparentCheckBlock">
+          <div className="settingsBlockItem transparentCheckBlock">
             <label className="label" htmlFor="transparent">Прозрачный фон:</label>
             <input type="checkbox" id="transparent"  checked={isTransporent} onChange={(e)=>setIsTransparent(e.target.checked as boolean)} />
           </div>
-          <div className="codeColorGrupp">
+          <div className="settingsBlockItem codeColorGrupp">
             <label className="label" htmlFor={'bgColor'}>Цвет фона:</label>
-            <div className="colrInputGrup">
-              <input id="bgColor" disabled={isTransporent} value={bgColor? bgColor : '#c2c2c2'} onChange={handleBgColorChange} type="color" />
+            <div className="colorInputGrup">
+              <input className="colorInput" id="bgColor" disabled={isTransporent} value={bgColor? bgColor : '#c2c2c2'} onChange={handleBgColorChange} type="color" />
               <p>{bgColor? bgColor : 'Прозрачный'}</p>
             </div>
           </div>
@@ -317,9 +338,6 @@ export const App = () => {
           </div>
         </div>
       </section>
-      <div>
-        <p>сгенерировать код</p>
-      </div>
       {/* <section className="section">
         <h3 className=""> настройки</h3>
         <div className="">
