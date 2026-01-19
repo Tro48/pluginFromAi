@@ -1,93 +1,183 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    border: none;
+}
+
+ul {
+    list-style-type: none;
+}
+
+li {
+    text-decoration: none;
+}
+
+:root {
+    --bg-color: #525252;
+    --bg-color-accent: #313131;
+    --color: #adadad;
+}
+
+label {
+    color: var(--color);
+}
+
+input {
+    background-color: var(--color);
+    border-radius: 5px;
+    min-block-size: 20px;
+    padding: 3px;
+    border: 1px solid transparent;
+}
+
+input::placeholder {
+    color: var(--bg-color-accent);
+}
+
+input:focus {
+    border: 1px solid var(--bg-color-accent);
+    outline: none;
+}
+
+button {
+    inline-size: fit-content;
+    padding: 5px;
+    border-radius: 5px;
+    background-color: var(--color);
+    cursor: pointer;
+    transition: opacity 0.3, transform 0.3;
+}
+
+button:hover {
+    opacity: 0.9;
+    transition: opacity 0.3;
+}
+
+button:focus {
+    outline: none;
+    transform: scale(0.99);
+    transition: transform 0.3;
+}
 
 .main {
     display: flex;
     flex-direction: column;
-    inline-size: 100%;
-    block-size: 100vh;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    padding: 5px;
+    inline-size: 100vw;
+    block-size: fit-content;
 }
 
-.header {
+.bdSection {
     display: flex;
-    align-items: center;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    inline-size: 100%;
+    block-size: 100%;
+}
+
+.bdForm {
+    display: flex;
+    flex-direction: column;
+    inline-size: 100%;
+    align-items: flex-end;
+    gap: 5px;
+}
+
+.inputBlock {
+    display: flex;
+    justify-content: space-between;
+    gap: 5px;
+    inline-size: 100%;
+}
+
+.inputContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.dbList {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, 19% );
     justify-content: center;
     inline-size: 100%;
+    min-block-size: 200px;
+    max-block-size: fit-content;
     padding: 5px;
-    font-family: inherit, sans-serif;
-    font-size: 18px;
-    font-weight: normal;
+    background-color: var(--color);
+    border-radius: 5px;
+    gap: 5px;
 }
 
-.tabBlock {
-    inline-size: 100%;
-    block-size: 100%;
-}
-
-.tabList {
-    inline-size: 100%;
-    border-radius: 0;
-}
-
-.tabItem {
-    border-radius: 0;
-}
-
-.section {
-    inline-size: 100%;
-    block-size: 100%;
-}
-
-.sectionSettings {
+.dbItem {
     display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    align-items: center;
+    min-inline-size: 50px;
+    padding: 5px;
+    background-color: var(--bg-color);
+    border: 2px solid transparent;
+    border-radius: 10px;
+    opacity: 1;
+    transition: border-color 0.3, opacity 0.3;
+    cursor: pointer;
 }
+
+.dbItem:hover {
+    opacity: 0.8;
+    transition: opacity 0.3;
+}
+
+.dbItem-active {
+    border-color: rgb(0, 128, 0);
+    opacity: 0.8;
+    transition: border-color 0.3, opacity 0.3;
+}
+
+.dbHeader, .dbValue {
+    color: var(--color);
+    text-transform: uppercase;
+}
+
+.buttonBlock {
+    display: flex;
+    justify-content: flex-end;
+    inline-size: 100%;
+    gap: 5px;
+}
+
+.settingsSection {
+    display: flex;
+    gap: 5px;
+    inline-size: 100%;
+    justify-content: space-between;
+    padding: 5px;
+} 
 
 .settingsBlock {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    inline-size: 100%;
-    padding: 10px;
+    gap: 5px;
 }
 
-.selectBlock {
-    flex-direction: column;
-    gap: 10px;
-    align-items: center;
-}
-
-.label {
-    inline-size: 100%;
-    align-content: flex-start;
-}
-
-.codeColorGrupp {
-    display: flex;
-    inline-size: 90%;
-    justify-content: center;
-}
-
-.codeColorGrupp > label,
-.codeColorGrupp > div {
-    inline-size: 50%;
-}
-
-.codeColorGrupp > div {
-    min-inline-size: 130px;
-}
-
-.codeColorGrupp > div > input {
-    inline-size: 50px;
+.codePositionBtGrup > button:last-child {
+    margin-left: 5px;
 }
 
 .previewBlock {
     display: flex;
     justify-content: center;
     align-items: center;
-    inline-size: 100%;
-    block-size: 230px;
-    background-color: var(--ai-text-muted);
-    padding: 10px;
-    color: black;
-    overflow: hidden;
+    padding: 15px;
+    inline-size: 200px;
+    block-size: 200px;
+    background-color: var(--color);
+    border-radius: 10px;
 }
 
 .N {
@@ -101,8 +191,3 @@
 }
 .I {rotate: 180deg;}
 
-
-.codePositionBtGrup {
-    display: flex;
-    gap: 15px;
-}

@@ -1,21 +1,21 @@
 import { BarcodeType, GenerateCode, generateCode, Rotate } from "@/js/lib/utils/genCode";
-import baseSettings from '@/settings.json';
-import { CheckedState } from "@radix-ui/react-checkbox";
 import { CornerLeftUp, CornerRightUp } from 'lucide-react';
-import Papa from "papaparse";
 import type { ChangeEvent } from "react";
 import { useEffect, useState } from "react";
-import { ButtonUI } from "../components/ui/ButtonUI/ButtonUI";
-import { Checkbox } from "../components/ui/Checkbox/checkbox";
-import { Label } from "../components/ui/Label/label";
-import {
-  NativeSelect,
-  NativeSelectOption
-} from "../components/ui/SelectUi/native-select";
-import { Separator } from "../components/ui/SeparatorUI/separator";
-import { Spinner } from "../components/ui/Spinner/spinner";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/ui/TabsUI/Tabs";
 import "./main.css";
+
+const baseSettings: GenerateCode = {
+  rotate: "N",
+    value: "0",
+    type: "number",
+    includetext: false,
+    backgroundcolor: '#2c2c2c',
+    color: "#000000",
+    transparent: true,
+    fontSize: 12,
+    width: 100,
+    height: 100
+}
 
 const getDefValue = (type:BarcodeType):string=> {
   switch (true) {
@@ -52,16 +52,20 @@ const getRotate = (rotate : 'left' | 'Right', oldPosition: Rotate): Rotate => {
 }
 
 const init = ():GenerateCode => {
-  const settingsJson = localStorage.getItem('settingsCode');
-  if (settingsJson) {
-    return JSON.parse(settingsJson);
-  } else {
+  let settings
+  try {
+    const settingsJson = localStorage.getItem('settingsCode');
+    settings = settingsJson? JSON.parse(settingsJson) : baseSettings;
+  } catch {
     localStorage.setItem('settingsCode', JSON.stringify(baseSettings));
-    return baseSettings as GenerateCode;
+    const settingsJson = localStorage.getItem('settingsCode');
+    settings = settingsJson? JSON.parse(settingsJson) : baseSettings;
   }
+  return settings
 }
 
 export const App = () => {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [db, setDb] = useState<string[][]>([]);
   const [codePreview, setCodePreview] = useState<string>('');
   const [settings, setSettings] = useState<GenerateCode>(init());
@@ -92,25 +96,25 @@ export const App = () => {
     setBgColor(event.target.value);
   };
   // const [mapping, setMapping] = useState({}); // { "VDP_QR": "Column_Name" }
-  const [codeList, setCodeList] = useState<string[]>([]);
+  // const [codeList, setCodeList] = useState<string[]>([]);
   // const csInterface = new CSInterface();
   // const fs = window.require('fs');
   // const path = window.require('path');
 
   // 1. Загрузка базы данных
-  const handleFileUpload = (e: ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files === null) return;
-    const file = e.target.files[0];
-    Papa.parse(file, {
-      header: false,
-      skipFirstNLines: 1,
-      complete: (res: Papa.ParseResult<string[]>) => {
-        const data = res?.data;
-        setDb(data);
-      },
-    });
-    console.log(db);
-  };
+  // const handleFileUpload = (e: ChangeEvent<HTMLInputElement>) => {
+  //   if (e.target.files === null) return;
+  //   const file = e.target.files[0];
+  //   Papa.parse(file, {
+  //     header: false,
+  //     skipFirstNLines: 1,
+  //     complete: (res: Papa.ParseResult<string[]>) => {
+  //       const data = res?.data;
+  //       setDb(data);
+  //     },
+  //   });
+  //   console.log(db);
+  // };
   // 2. Привязка выделенного фрейма к колонке
   // const bindFrame = (colName:string) => {
   //     const frameName = `VDP_${colName}`;
@@ -119,48 +123,48 @@ export const App = () => {
   // };
 
   // 3. Главный процесс
-  const startGeneration = async () => {
-    // const tempDir = path.join(window.process.env.TEMP || '/tmp', 'ai_svg_vdp');
-    // if (!fs.existsSync(tempDir)) fs.mkdirSync(tempDir);
+  // const startGeneration = async () => {
+  //   const tempDir = path.join(window.process.env.TEMP || '/tmp', 'ai_svg_vdp');
+  //   if (!fs.existsSync(tempDir)) fs.mkdirSync(tempDir);
 
-    for (let i = 0; i < db.length; i++) {
-      const row = db[i];
-      row.forEach((data) => {
-        const svgString = generateCode({
-          rotate: "N",
-          value: data,
-          type: "datamatrix",
-          includetext: false,
-          backgroundcolor: "#ffffff",
-        });
-        setCodeList((prev) => [...prev, svgString]);
-      });
+  //   for (let i = 0; i < db.length; i++) {
+  //     const row = db[i];
+  //     row.forEach((data) => {
+  //       const svgString = generateCode({
+  //         rotate: "N",
+  //         value: data,
+  //         type: "datamatrix",
+  //         includetext: false,
+  //         backgroundcolor: "#ffffff",
+  //       });
+  //       setCodeList((prev) => [...prev, svgString]);
+  //     });
 
-      // const itemsToProcess = [];
+  //     const itemsToProcess = [];
 
-      // for (const frameName in mapping) {
-      //     const colName = mapping[frameName as keyof typeof mapping];
-      //     const value = row[colName];
+  //     for (const frameName in mapping) {
+  //         const colName = mapping[frameName as keyof typeof mapping];
+  //         const value = row[colName];
 
-      //     // --- ВАША ФУНКЦИЯ ГЕНЕРАЦИИ SVG ---
-      //     // Должна возвращать строку: <svg>...</svg>
-      //     const svgString = generateCode({rotate: 'N', value, type: 'qrcode', includetext: false, backgroundcolor: '#ffffff'});
-      //     const filePath = path.join(tempDir, `qr_${i}_${frameName}.svg`).replace(/\\/g, '/');
-      //     fs.writeFileSync(filePath, svgString);
+  //         // --- ВАША ФУНКЦИЯ ГЕНЕРАЦИИ SVG ---
+  //         // Должна возвращать строку: <svg>...</svg>
+  //         const svgString = generateCode({rotate: 'N', value, type: 'qrcode', includetext: false, backgroundcolor: '#ffffff'});
+  //         const filePath = path.join(tempDir, `qr_${i}_${frameName}.svg`).replace(/\\/g, '/');
+  //         fs.writeFileSync(filePath, svgString);
 
-      //     itemsToProcess.push({ frameName, filePath });
-      // }
+  //         itemsToProcess.push({ frameName, filePath });
+  //     }
 
-      // Отправляем данные строки в Illustrator
-      // const params = JSON.stringify({ index: i, items: itemsToProcess });
-      // await new Promise(resolve => {
-      //     csInterface.evalScript(`processRow('${params}')`, resolve);
-      // });
-    }
+  //     // Отправляем данные строки в Illustrator
+  //     const params = JSON.stringify({ index: i, items: itemsToProcess });
+  //     await new Promise(resolve => {
+  //         csInterface.evalScript(`processRow('${params}')`, resolve);
+  //     });
+  //   }
 
-    // Финальное сохранение
-    // csInterface.evalScript(`saveFinalPDF("/C/Output/Result_2026.pdf")`);
-  };
+  //   // Финальное сохранение
+  //   // csInterface.evalScript(`saveFinalPDF("/C/Output/Result_2026.pdf")`);
+  // };
 
   useEffect(() => {
       const delayDebounceFn = setTimeout(() => {
@@ -178,77 +182,141 @@ export const App = () => {
   }, [settings]);
 
   return (
-    <div className="text-muted bg-foreground main">
-      <h1 className="bg-card-foreground text-muted header">VDGenerator</h1>
-      <Tabs defaultValue="settings" className="tabBlock gap-0">
-        <TabsList className="tabList">
-          <TabsTrigger value="settings" className="tabItem">Настройки</TabsTrigger>
-          <TabsTrigger value="bd" className="tabItem">База Данных</TabsTrigger>
-        </TabsList>
-        <TabsContent value="settings" className="section sectionSettings">
-          <div className="settingsBlock gap-5">
-            <div className="flex selectBlock">
-              <Label className="label" htmlFor="select">Выбрать тип данных:</Label>
-              <NativeSelect id="select" value={typeCode} onChange={handleSelectChange}>
-                <NativeSelectOption value="number" >Текст или числа</NativeSelectOption>
-                <NativeSelectOption value="datamatrix" >Datamatrix</NativeSelectOption>
-                <NativeSelectOption value="ean8" >Ean-8</NativeSelectOption>
-                <NativeSelectOption value="ean13" >Ean-13</NativeSelectOption>
-                <NativeSelectOption value="code128" >Ean-128</NativeSelectOption>
-              </NativeSelect>
+    <main className="main">
+      <section className="bdSection">
+        <form className="bdForm" action="">
+          <div className="inputBlock">
+            <div className="inputContainer">
+              <label htmlFor="name">
+                Имя поля: 
+              </label>
+              <input id="name" type="text" placeholder="столбец-1"/>
             </div>
-            <div className="flex gap-5 items-center w-full px-3 justify-start">
-              <Label className="label" htmlFor="textVisible">Отображать текст ШК:</Label>
-              <Checkbox id="textVisible" disabled={typeCode === 'number' || typeCode === 'datamatrix'} checked={includetext} onCheckedChange={(e)=>setIncludetext(e as CheckedState as boolean)} />
+            <div className="inputContainer">
+              <label htmlFor="firstDate">
+                Первая запись:
+              </label>
+              <input id="firstDate" type="text" placeholder="1" />
             </div>
-              <div className="flex items-center w-full px-3 justify-start">
-                <Label className="label" htmlFor="selectFontSize">Размер текста:</Label>
-                <NativeSelect className="w-fit" id="selectFontSize" value={fontSize} onChange={(e)=>{setFontSize(e.target.value as unknown as number)}}>
-                  <NativeSelectOption value={8} >8px</NativeSelectOption>
-                  <NativeSelectOption value={12} >12px</NativeSelectOption>
-                  <NativeSelectOption value={14} >14px</NativeSelectOption>
-                  <NativeSelectOption value={16} >16px</NativeSelectOption>
-                  <NativeSelectOption value={18} >18px</NativeSelectOption>
-                  <NativeSelectOption value={24} >24px</NativeSelectOption>
-                </NativeSelect>
-              </div>
-            <div className="codeColorGrupp">
-              <Label className="label" htmlFor="color">Цвет кода:</Label>
-              <div className="flex gap-2">
-                <input id="color" type="color" value={color} onChange={handleColorChange}/>
-                <p>{color}</p>
-              </div>
-            </div>
-            <div className="flex gap-5 items-center w-full px-3 justify-start">
-              <Label className="label" htmlFor="transparent">Прозрачный фон:</Label>
-              <Checkbox id="transparent"  checked={isTransporent} onCheckedChange={(e)=>setIsTransparent(e as CheckedState as boolean)} />
-            </div>
-            <div className="codeColorGrupp">
-              <Label className="label" htmlFor={'bgColor'}>Цвет фона:</Label>
-              <div className="flex gap-2">
-                <input id="bgColor" disabled={isTransporent} value={bgColor? bgColor : '#c2c2c2'} onChange={handleBgColorChange} type="color" />
-                <p>{bgColor? bgColor : 'Прозрачный'}</p>
-              </div>
+            <div className="inputContainer">
+              <label htmlFor="lastDate">
+                Последняя запись: 
+              </label>
+              <input id="lastDate" type="text" placeholder="100"/>
             </div>
           </div>
-          <Separator orientation="vertical"/>
-          <div className="settingsBlock gap-3">
-            <div className="previewBlock" dangerouslySetInnerHTML={{ __html: codePreview }}/>
-            <div className="codePositionBtGrup">
-              <ButtonUI onClick={handlePushButtonLeft} variant={'outline'} size="icon">
-                <CornerLeftUp/>
-              </ButtonUI>
-              <ButtonUI onClick={handlePushButtonRight} variant={'outline'} size="icon" >
-                <CornerRightUp/>
-              </ButtonUI>
+          <button type="submit">Добавить поле</button>
+        </form>
+        <ul className="dbList">
+          <li className="dbItem">
+            <p className="dbHeader">имя поля</p>
+            <p className="dbValue">1...100</p>
+          </li>
+          <li className="dbItem">
+            <p className="dbHeader">имя поля</p>
+            <p className="dbValue">1...100</p>
+          </li>
+          <li className="dbItem">
+            <p className="dbHeader">имя поля</p>
+            <p className="dbValue">1...100</p>
+          </li>
+          <li className="dbItem">
+            <p className="dbHeader">имя поля</p>
+            <p className="dbValue">1...100</p>
+          </li>
+          <li className="dbItem">
+            <p className="dbHeader">имя поля</p>
+            <p className="dbValue">1...100</p>
+          </li>
+          <li className="dbItem">
+            <p className="dbHeader">имя поля</p>
+            <p className="dbValue">1...100</p>
+          </li>
+          <li className="dbItem dbItem-active">
+            <p className="dbHeader">имя поля</p>
+            <p className="dbValue">1...100</p>
+          </li>
+          <li className="dbItem">
+            <p className="dbHeader">имя поля</p>
+            <p className="dbValue">1...100</p>
+          </li>
+          <li className="dbItem">
+            <p className="dbHeader">имя поля</p>
+            <p className="dbValue">1...100</p>
+          </li>
+          <li className="dbItem">
+            <p className="dbHeader">имя поля</p>
+            <p className="dbValue">1...100</p>
+          </li>
+          <li className="dbItem">
+            <p className="dbHeader">имя поля</p>
+            <p className="dbValue">1...100</p>
+          </li>
+        </ul>
+        <div className="buttonBlock">
+          <button>Очистить БД</button>
+          <button>Загрузить БД</button>
+          <button>Сохранить БД</button>
+        </div>
+      </section>
+      <section className="settingsSection">
+        <div className="settingsBlock">
+          <div className="selectBlock">
+            <label className="label" htmlFor="select">Выбрать тип данных:</label>
+            <select id="select" value={typeCode} onChange={handleSelectChange}>
+              <option value="number" >Текст или числа</option>
+              <option value="datamatrix" >Datamatrix</option>
+              <option value="ean8" >Ean-8</option>
+              <option value="ean13" >Ean-13</option>
+              <option value="code128" >Ean-128</option>
+            </select>
+          </div>
+          <div className="textVisibleBlock">
+            <label className="label" htmlFor="textVisible">Отображать текст ШК:</label>
+            <input type="checkbox" id="textVisible" disabled={typeCode === 'number' || typeCode === 'datamatrix'} checked={includetext} onChange={(e)=>setIncludetext(e.target.checked as boolean)} />
+          </div>
+          <div className="selectFontSize">
+            <label className="label" htmlFor="selectFontSize">Размер текста:</label>
+            <select className="" id="selectFontSize" value={fontSize} onChange={(e)=>{setFontSize(e.target.value as unknown as number)}}>
+              <option value={8} >8px</option>
+              <option value={12} >12px</option>
+              <option value={14} >14px</option>
+              <option value={16} >16px</option>
+              <option value={18} >18px</option>
+              <option value={24} >24px</option>
+            </select>
+          </div>
+          <div className="codeColorGrupp">
+            <label className="label" htmlFor="color">Цвет кода:</label>
+            <div className="flex gap-2">
+              <input id="color" type="color" value={color} onChange={handleColorChange}/>
+              <p>{color}</p>
             </div>
           </div>
-        </TabsContent>
-        <TabsContent value="bd"  className="section">
-          bd
-        </TabsContent>
-      </Tabs>
-      <Separator/>
+          <div className="transparentCheckBlock">
+            <label className="label" htmlFor="transparent">Прозрачный фон:</label>
+            <input type="checkbox" id="transparent"  checked={isTransporent} onChange={(e)=>setIsTransparent(e.target.checked as boolean)} />
+          </div>
+          <div className="codeColorGrupp">
+            <label className="label" htmlFor={'bgColor'}>Цвет фона:</label>
+            <div className="colrInputGrup">
+              <input id="bgColor" disabled={isTransporent} value={bgColor? bgColor : '#c2c2c2'} onChange={handleBgColorChange} type="color" />
+              <p>{bgColor? bgColor : 'Прозрачный'}</p>
+            </div>
+          </div>
+        </div>
+        <div className="settingsBlock">
+          <div className="previewBlock" dangerouslySetInnerHTML={{ __html: codePreview }}/>
+          <div className="codePositionBtGrup">
+            <button onClick={handlePushButtonLeft}>
+              <CornerLeftUp/>
+            </button>
+            <button onClick={handlePushButtonRight}>
+              <CornerRightUp/>
+            </button>
+          </div>
+        </div>
+      </section>
       <div>
         <p>сгенерировать код</p>
       </div>
@@ -267,16 +335,16 @@ export const App = () => {
       {/* {db.length > 0 && Object.keys(db[0]).map(col => (
                 <button key={col} onClick={() => bindFrame(col)}>Привязать {col}</button>
             ))} */}
-      <ButtonUI variant={'outline'} onClick={()=>{setIsGenerate(!isGenerate)}} className="w-fit">
-        { isGenerate? <span className="flex gap-2 items-center"><Spinner/>ПОДОЖДИТЕ</span>
+      <button onClick={()=>{setIsGenerate(!isGenerate)}} className="">
+        { isGenerate? <span className="">ПОДОЖДИТЕ</span>
           : "ГЕНЕРИРОВАТЬ"
         }
-        </ButtonUI>
+        </button>
             {/* <ul style={{display: 'grid', gridTemplateColumns:`1fr 1fr 1fr 1fr 1fr`, gap: '10px', padding: '40px'}}>
                 {codeList.map((code, index) => (
                     <li key={index} ><div dangerouslySetInnerHTML={{ __html: code }} /></li>
                 ))}
             </ul> */}
-    </div>
+    </main>
   );
 };
