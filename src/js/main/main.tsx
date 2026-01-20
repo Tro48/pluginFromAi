@@ -14,7 +14,6 @@ import "./main.css";
 type DataBase = Map<string, string[]>;
 
 const normaliseDB = (dataBase:string[][]):DataBase => {
-  console.log(dataBase[dataBase.length -2])
   const NormDataBase = new Map();
   dataBase.forEach((row) => {
     Object.keys(row).forEach((key)=> {
@@ -96,8 +95,8 @@ const init = ():GenerateCode => {
 
 export const App = () => {
   const downloadFileRef = useRef<HTMLInputElement|null>(null);
-  const [downloadDb, setDownloadDb] = useState<string[][]>([]);
-  const [dataBase, setDataBase] = useState<DataBase>();
+  const [downloadDb, setDownloadDb] = useState<string[][] | null>(null);
+  const [dataBase, setDataBase] = useState<DataBase | null>(null);
   const [codePreview, setCodePreview] = useState<string>('');
   const [settings, setSettings] = useState<GenerateCode>(init());
   const [includetext, setIncludetext] = useState(settings.includetext);
@@ -108,6 +107,8 @@ export const App = () => {
   const [color, setColor] = useState(settings.color);
   const [fontSize, setFontSize] = useState<number>(settings.fontSize as number);
   const [isGenerate, setIsGenerate] = useState(false);
+  const [dbItemClick, setDbItemClick] = useState(false);
+  const [clearClick, setClearClick] = useState(false);
 
   const heandButtonDwClick = () => {
     downloadFileRef.current?.click();
@@ -223,9 +224,16 @@ export const App = () => {
   }, [settings, typeCode]);
 
   useEffect(()=>{
-    if(!downloadDb.length) return
+    if(!downloadDb?.length) return
     setDataBase(normaliseDB(downloadDb))
   }, [downloadDb])
+
+  useEffect(()=>{
+    if (!clearClick) return;
+    setDownloadDb(null);
+    setDataBase(null);
+    setClearClick(false);
+  }, [clearClick])
 
   return (
     <main className="main">
@@ -255,15 +263,15 @@ export const App = () => {
         </form>
         <ul className="dbList">
           {dataBase ? Array.from(dataBase.entries()).map((column)=> {
-            return (<li key={column[0]} className="dbItem">
+            return (<li onClick={()=>setDbItemClick(!dbItemClick)} key={column[0]} className={`dbItem ${dbItemClick? 'dbItem-active': ''}`}>
             <p className="dbHeader">{column[0]}</p>
             <p className="dbValue">{`${column[1][0]}...${column[1][column[1].length -1]}`}</p>
           </li>)
-          }): <p></p>}
+          }): <p className="noDb">no database</p>}
         </ul>
         <div className="buttonBlock">
         <input ref={downloadFileRef} type="file" onChange={handleFileUpload} style={{display: 'none'}} />
-          <button>Очистить БД</button>
+          <button type="button" onClick={()=>{setClearClick(true)}}>Очистить БД</button>
           <button type="button" onClick={heandButtonDwClick}>Загрузить БД</button>
           <button>Сохранить БД</button>
         </div>
