@@ -3,8 +3,8 @@ import { version } from "./package.json";
 
 const config: CEP_Config = {
   version,
-  id: "com.bolt.cep", 
-  displayName: "Bolt CEP", 
+  id: "com.VDGenerator.cep", 
+  displayName: "VDGenerator", 
   symlink: "local",
   port: 3000,
   servePort: 5000,
@@ -21,17 +21,17 @@ const config: CEP_Config = {
   iconDarkNormalRollOver: "./src/assets/light-icon.png",
   iconNormalRollOver: "./src/assets/dark-icon.png",
   parameters: ["--v=0", "--enable-nodejs", "--mixed-context"],
-  width: 550,
-  height: 680,
+  width: 600,
+  height: 700,
 
   panels: [
     {
       mainPath: "./main/index.html",
       name: "main",
-      panelDisplayName: "Bolt CEP", 
+      panelDisplayName: "VDGenerator", 
       autoVisible: true,
-      width: 550,
-      height: 680
+      width: 600,
+      height: 700
     },
   ],
   build: {

@@ -242,15 +242,15 @@ button > svg {
 }
 
 .N {
-    rotate: 0;
+    transform: rotate(0);
 }
 .R {
-    rotate: 90deg;
+    transform: rotate(90deg);
 }
 .L {
-    rotate: -90deg;
+    transform: rotate(-90deg);
 }
 .I {
-    rotate: 180deg;
+    transform: rotate(180deg);
 }
 

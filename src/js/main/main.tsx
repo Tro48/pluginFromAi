@@ -6,31 +6,29 @@ import { useEffect, useRef, useState } from "react";
 import CustomSelect from "../components/CustomSelect/CustomSelect";
 import "./main.css";
 
-// interface DBRow {
-//   [key: string]: string
-// }
-
-
 type DataBase = Map<string, string[]>;
-
-const normaliseDB = (dataBase:string[][]):DataBase => {
-  const NormDataBase = new Map();
+type Row = {
+  [key: string]: string
+}
+const normaliseDB = (dataBase:Row[]):DataBase => {
+  const normDB = new Map();
   dataBase.forEach((row) => {
     Object.keys(row).forEach((key)=> {
-      if (!NormDataBase.has(key)) {
-        const data = [];
-        data.push(row[key])
-        NormDataBase.set(key, data);
+      const value = row[key];
+      if (!normDB.has(key)) {
+        const data:string[] = [];
+        data.push(value)
+        normDB.set(key, data);
       } else {
-        if (row[key]) {
-          const data = NormDataBase.get(key);
-          data.push(row[key])
-          NormDataBase.set(key, data)
+        if (value) {
+          const data:string[] = normDB.get(key);
+          data.push(value)
+          normDB.set(key, data)
         }
       }
     })
   })
-  return NormDataBase
+  return normDB
 }
 
 const baseSettings: GenerateCode = {
@@ -95,7 +93,7 @@ const init = ():GenerateCode => {
 
 export const App = () => {
   const downloadFileRef = useRef<HTMLInputElement|null>(null);
-  const [downloadDb, setDownloadDb] = useState<string[][] | null>(null);
+  const [downloadDb, setDownloadDb] = useState<Row[]|null>(null);
   const [dataBase, setDataBase] = useState<DataBase | null>(null);
   const [codePreview, setCodePreview] = useState<string>('');
   const [settings, setSettings] = useState<GenerateCode>(init());
@@ -167,14 +165,16 @@ export const App = () => {
 
   // 1. Загрузка базы данных
   const handleFileUpload = (e: ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files === null) return;
+    if (e.target.files === null || downloadFileRef.current === null) return;
+    const fileInput = downloadFileRef.current
     const file = e.target.files[0];
     Papa.parse(file, {
       header: true,
       skipFirstNLines: 0,
-      complete: (res: Papa.ParseResult<string[]>) => {
+      complete: (res: Papa.ParseResult<Row>) => {
         const data = res?.data;
         setDownloadDb(data);
+        fileInput.value = ''
       },
     });
   };
@@ -186,23 +186,23 @@ export const App = () => {
   // };
 
 
-  const startGeneration = async () => {
+  // const startGeneration = async () => {
 
-    for (let i = 0; i < downloadDb.length; i++) {
-      const row = downloadDb[i];
-      console.log(row)
-      // row.forEach((data) => {
-      //   console.log(data)
-      // });
+  //   for (let i = 0; i < downloadDb.length; i++) {
+  //     const row = downloadDb[i];
+  //     console.log(row)
+  //     // row.forEach((data) => {
+  //     //   console.log(data)
+  //     // });
 
-      // const itemsToProcess = [];
+  //     // const itemsToProcess = [];
 
-      // for (const frameName in mapping) {
-      //     const colName = mapping[frameName as keyof typeof mapping];
-      //     const value = row[colName];
-      // }
+  //     // for (const frameName in mapping) {
+  //     //     const colName = mapping[frameName as keyof typeof mapping];
+  //     //     const value = row[colName];
+  //     // }
 
-    }}
+  //   }}
 
   //   // Финальное сохранение
   //   // csInterface.evalScript(`saveFinalPDF("/C/Output/Result_2026.pdf")`);
@@ -270,7 +270,7 @@ export const App = () => {
           }): <p className="noDb">no database</p>}
         </ul>
         <div className="buttonBlock">
-        <input ref={downloadFileRef} type="file" onChange={handleFileUpload} style={{display: 'none'}} />
+          <input ref={downloadFileRef} type="file" onChange={handleFileUpload} style={{display: 'none'}} />
           <button type="button" onClick={()=>{setClearClick(true)}}>Очистить БД</button>
           <button type="button" onClick={heandButtonDwClick}>Загрузить БД</button>
           <button>Сохранить БД</button>
