@@ -1,9 +1,38 @@
 import { BarcodeType, GenerateCode, generateCode, Rotate } from "@/js/lib/utils/genCode";
 import { CornerLeftUp, CornerRightUp } from 'lucide-react';
+import Papa from "papaparse";
 import type { ChangeEvent } from "react";
-import { useEffect, useState } from "react";
-import "./main.css";
+import { useEffect, useRef, useState } from "react";
 import CustomSelect from "../components/CustomSelect/CustomSelect";
+import "./main.css";
+
+// interface DBRow {
+//   [key: string]: string
+// }
+
+
+type DataBase = Map<string, string[]>;
+
+const normaliseDB = (dataBase:string[][]):DataBase => {
+  console.log(dataBase[dataBase.length -2])
+  const NormDataBase = new Map();
+  dataBase.forEach((row) => {
+    Object.keys(row).forEach((key)=> {
+      if (!NormDataBase.has(key)) {
+        const data = [];
+        data.push(row[key])
+        NormDataBase.set(key, data);
+      } else {
+        if (row[key]) {
+          const data = NormDataBase.get(key);
+          data.push(row[key])
+          NormDataBase.set(key, data)
+        }
+      }
+    })
+  })
+  return NormDataBase
+}
 
 const baseSettings: GenerateCode = {
   rotate: "N",
@@ -66,8 +95,9 @@ const init = ():GenerateCode => {
 }
 
 export const App = () => {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [db, setDb] = useState<string[][]>([]);
+  const downloadFileRef = useRef<HTMLInputElement|null>(null);
+  const [downloadDb, setDownloadDb] = useState<string[][]>([]);
+  const [dataBase, setDataBase] = useState<DataBase>();
   const [codePreview, setCodePreview] = useState<string>('');
   const [settings, setSettings] = useState<GenerateCode>(init());
   const [includetext, setIncludetext] = useState(settings.includetext);
@@ -78,6 +108,10 @@ export const App = () => {
   const [color, setColor] = useState(settings.color);
   const [fontSize, setFontSize] = useState<number>(settings.fontSize as number);
   const [isGenerate, setIsGenerate] = useState(false);
+
+  const heandButtonDwClick = () => {
+    downloadFileRef.current?.click();
+  }
 
   const codeTypesList = [
     {value: 'number', label:'Текст или числа'},
@@ -131,19 +165,18 @@ export const App = () => {
   // const path = window.require('path');
 
   // 1. Загрузка базы данных
-  // const handleFileUpload = (e: ChangeEvent<HTMLInputElement>) => {
-  //   if (e.target.files === null) return;
-  //   const file = e.target.files[0];
-  //   Papa.parse(file, {
-  //     header: false,
-  //     skipFirstNLines: 1,
-  //     complete: (res: Papa.ParseResult<string[]>) => {
-  //       const data = res?.data;
-  //       setDb(data);
-  //     },
-  //   });
-  //   console.log(db);
-  // };
+  const handleFileUpload = (e: ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files === null) return;
+    const file = e.target.files[0];
+    Papa.parse(file, {
+      header: true,
+      skipFirstNLines: 0,
+      complete: (res: Papa.ParseResult<string[]>) => {
+        const data = res?.data;
+        setDownloadDb(data);
+      },
+    });
+  };
   // 2. Привязка выделенного фрейма к колонке
   // const bindFrame = (colName:string) => {
   //     const frameName = `VDP_${colName}`;
@@ -151,45 +184,24 @@ export const App = () => {
   //     setMapping({ ...mapping, [frameName]: colName });
   // };
 
-  // 3. Главный процесс
-  // const startGeneration = async () => {
-  //   const tempDir = path.join(window.process.env.TEMP || '/tmp', 'ai_svg_vdp');
-  //   if (!fs.existsSync(tempDir)) fs.mkdirSync(tempDir);
 
-  //   for (let i = 0; i < db.length; i++) {
-  //     const row = db[i];
-  //     row.forEach((data) => {
-  //       const svgString = generateCode({
-  //         rotate: "N",
-  //         value: data,
-  //         type: "datamatrix",
-  //         includetext: false,
-  //         backgroundcolor: "#ffffff",
-  //       });
-  //       setCodeList((prev) => [...prev, svgString]);
-  //     });
+  const startGeneration = async () => {
 
-  //     const itemsToProcess = [];
+    for (let i = 0; i < downloadDb.length; i++) {
+      const row = downloadDb[i];
+      console.log(row)
+      // row.forEach((data) => {
+      //   console.log(data)
+      // });
 
-  //     for (const frameName in mapping) {
-  //         const colName = mapping[frameName as keyof typeof mapping];
-  //         const value = row[colName];
+      // const itemsToProcess = [];
 
-  //         // --- ВАША ФУНКЦИЯ ГЕНЕРАЦИИ SVG ---
-  //         // Должна возвращать строку: <svg>...</svg>
-  //         const svgString = generateCode({rotate: 'N', value, type: 'qrcode', includetext: false, backgroundcolor: '#ffffff'});
-  //         const filePath = path.join(tempDir, `qr_${i}_${frameName}.svg`).replace(/\\/g, '/');
-  //         fs.writeFileSync(filePath, svgString);
+      // for (const frameName in mapping) {
+      //     const colName = mapping[frameName as keyof typeof mapping];
+      //     const value = row[colName];
+      // }
 
-  //         itemsToProcess.push({ frameName, filePath });
-  //     }
-
-  //     // Отправляем данные строки в Illustrator
-  //     const params = JSON.stringify({ index: i, items: itemsToProcess });
-  //     await new Promise(resolve => {
-  //         csInterface.evalScript(`processRow('${params}')`, resolve);
-  //     });
-  //   }
+    }}
 
   //   // Финальное сохранение
   //   // csInterface.evalScript(`saveFinalPDF("/C/Output/Result_2026.pdf")`);
@@ -207,8 +219,13 @@ export const App = () => {
 
     useEffect(() => {
     if(!settings) return;
-    setCodePreview(generateCode({...settings, width: 50, height: 50}))
-  }, [settings]);
+    setCodePreview(generateCode({...settings, width: (typeCode !== 'number' && typeCode !== 'datamatrix')? 100 : 50, height: 50}))
+  }, [settings, typeCode]);
+
+  useEffect(()=>{
+    if(!downloadDb.length) return
+    setDataBase(normaliseDB(downloadDb))
+  }, [downloadDb])
 
   return (
     <main className="main">
@@ -237,54 +254,17 @@ export const App = () => {
           <button type="submit">Добавить поле</button>
         </form>
         <ul className="dbList">
-          <li className="dbItem">
-            <p className="dbHeader">имя поля</p>
-            <p className="dbValue">1...100</p>
-          </li>
-          <li className="dbItem">
-            <p className="dbHeader">имя поля</p>
-            <p className="dbValue">1...100</p>
-          </li>
-          <li className="dbItem">
-            <p className="dbHeader">имя поля</p>
-            <p className="dbValue">1...100</p>
-          </li>
-          <li className="dbItem">
-            <p className="dbHeader">имя поля</p>
-            <p className="dbValue">1...100</p>
-          </li>
-          <li className="dbItem">
-            <p className="dbHeader">имя поля</p>
-            <p className="dbValue">1...100</p>
-          </li>
-          <li className="dbItem">
-            <p className="dbHeader">имя поля</p>
-            <p className="dbValue">1...100</p>
-          </li>
-          <li className="dbItem dbItem-active">
-            <p className="dbHeader">имя поля</p>
-            <p className="dbValue">1...100</p>
-          </li>
-          <li className="dbItem">
-            <p className="dbHeader">имя поля</p>
-            <p className="dbValue">1...100</p>
-          </li>
-          <li className="dbItem">
-            <p className="dbHeader">имя поля</p>
-            <p className="dbValue">1...100</p>
-          </li>
-          <li className="dbItem">
-            <p className="dbHeader">имя поля</p>
-            <p className="dbValue">1...100</p>
-          </li>
-          <li className="dbItem">
-            <p className="dbHeader">имя поля</p>
-            <p className="dbValue">1...100</p>
-          </li>
+          {dataBase ? Array.from(dataBase.entries()).map((column)=> {
+            return (<li key={column[0]} className="dbItem">
+            <p className="dbHeader">{column[0]}</p>
+            <p className="dbValue">{`${column[1][0]}...${column[1][column[1].length -1]}`}</p>
+          </li>)
+          }): <p></p>}
         </ul>
         <div className="buttonBlock">
+        <input ref={downloadFileRef} type="file" onChange={handleFileUpload} style={{display: 'none'}} />
           <button>Очистить БД</button>
-          <button>Загрузить БД</button>
+          <button type="button" onClick={heandButtonDwClick}>Загрузить БД</button>
           <button>Сохранить БД</button>
         </div>
       </section>
@@ -349,7 +329,7 @@ export const App = () => {
         <div className=""></div>
       </section>
       <section className=""></section> */}
-      {/* <input type="file" onChange={handleFileUpload} /> */}
+      
       {/* {db.length > 0 && Object.keys(db[0]).map(col => (
                 <button key={col} onClick={() => bindFrame(col)}>Привязать {col}</button>
             ))} */}
