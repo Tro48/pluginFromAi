@@ -5,6 +5,7 @@ import type { ChangeEvent } from "react";
 import { useEffect, useRef, useState } from "react";
 import CustomSelect from "../components/CustomSelect/CustomSelect";
 import "./main.css";
+import CSInterface from "../lib/cep/csinterface";
 
 type DataBase = Map<string, string[]>;
 type Row = {
@@ -32,6 +33,8 @@ function range(start: number, end: number): string[] {
 }
 
 const saveCsvData = (db:DataBase) => {
+  const csInterface = new CSInterface();
+  const fs = window.require('fs');
   const headers = Array.from(db.keys());
   const csvData: Record<string, string>[] = [];
   const maxRows = Math.max(...Array.from(db.values()).map(arr => arr.length));
@@ -50,24 +53,17 @@ const saveCsvData = (db:DataBase) => {
     quotes: false,
     })
 
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    csInterface.evalScript('File.saveDialog("Сохранить Базу Данных", "*.csv").fsName', (filePath)=>{
+      if (filePath && filePath !== 'null') {
+        try {
+          fs.writeFileSync(filePath, csv, 'utf8');
+          alert(`Файл сохранен в ${filePath}`);
+        } catch (error) {
+          alert(`Ошибка записи: ${error.message}`)
+        }
+      }
+    })
 
-
-    const url = URL.createObjectURL(blob);
-
-
-
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'newDB';
-    link.style.display = 'none';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-
-
-
-    URL.revokeObjectURL(url);
 }
 
 const normaliseDB = (dataBase:Row[]):DataBase => {
