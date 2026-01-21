@@ -57,7 +57,7 @@ const CustomSelect = ({ options, value, onChange }:CustomSelect) => {
         aria-haspopup="listbox"
         aria-expanded={showOptions}
       >
-        {selectedOption ? selectedOption.label : 'Выберите опцию'}
+        {selectedOption ? selectedOption.label : value}
       </div>
       <div
         className={`options-container ${showOptions ? 'show' : ''}`}

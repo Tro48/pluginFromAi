@@ -32,6 +32,7 @@ input {
 
 input::placeholder {
     color: var(--bg-color-accent);
+    opacity: .4;
 }
 
 input:focus {
@@ -116,6 +117,7 @@ button > svg {
     position: relative;
     display: grid;
     grid-template-columns: repeat(auto-fit, 19% );
+    grid-template-rows: repeat(auto-fit, max-content);
     justify-content: center;
     inline-size: 100%;
     min-block-size: 200px;
@@ -141,6 +143,7 @@ button > svg {
     justify-content: space-around;
     align-items: center;
     min-inline-size: 50px;
+    max-block-size: 100px;
     padding: 5px;
     background-color: var(--bg-color);
     border: 2px solid transparent;
@@ -234,6 +237,7 @@ button > svg {
     block-size: 240px;
     background-color: var(--color);
     border-radius: 10px;
+    overflow: hidden;
 }
 
 .previewBlock > svg {

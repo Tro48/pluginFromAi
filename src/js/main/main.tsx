@@ -10,6 +10,28 @@ type DataBase = Map<string, string[]>;
 type Row = {
   [key: string]: string
 }
+
+type Column = {
+  name: string
+  data: string[]
+}
+
+function range(start: number, end: number): string[] {
+  start = Math.floor(start);
+  end = Math.floor(end);
+
+  if (isNaN(start) || isNaN(end)) {
+    throw new Error('Аргументы должны быть числами');
+  }
+
+  const result: string[] = [];
+  for (let i = start; i <= end; i++) {
+    result.push(`${i}`);
+  }
+  return result;
+}
+
+
 const normaliseDB = (dataBase:Row[]):DataBase => {
   const normDB = new Map();
   dataBase.forEach((row) => {
@@ -94,7 +116,7 @@ const init = ():GenerateCode => {
 export const App = () => {
   const downloadFileRef = useRef<HTMLInputElement|null>(null);
   const [downloadDb, setDownloadDb] = useState<Row[]|null>(null);
-  const [dataBase, setDataBase] = useState<DataBase | null>(null);
+  const [dataBase, setDataBase] = useState<DataBase>(new Map);
   const [codePreview, setCodePreview] = useState<string>('');
   const [settings, setSettings] = useState<GenerateCode>(init());
   const [includetext, setIncludetext] = useState(settings.includetext);
@@ -107,9 +129,19 @@ export const App = () => {
   const [isGenerate, setIsGenerate] = useState(false);
   const [dbItemClick, setDbItemClick] = useState(false);
   const [clearClick, setClearClick] = useState(false);
+  const [newColumn, setNewColumn] = useState<Column | null>(null);
 
   const heandButtonDwClick = () => {
     downloadFileRef.current?.click();
+  }
+
+  const addNewColumnDb = (formData) => {
+    const columnName:string = formData.get("name")
+    if (!columnName) return
+    setNewColumn({
+      name: columnName,
+      data: range(formData.get("firstdata"), formData.get("lastdata"))
+    })
   }
 
   const codeTypesList = [
@@ -225,38 +257,45 @@ export const App = () => {
 
   useEffect(()=>{
     if(!downloadDb?.length) return
+    setDataBase(new Map);
     setDataBase(normaliseDB(downloadDb))
   }, [downloadDb])
 
   useEffect(()=>{
     if (!clearClick) return;
     setDownloadDb(null);
-    setDataBase(null);
+    setDataBase(new Map);
     setClearClick(false);
   }, [clearClick])
+
+  useEffect(() => {
+    if(!newColumn) return
+    setDataBase(dataBase.set(newColumn.name, newColumn.data))
+    setNewColumn(null);
+  }, [newColumn, dataBase])
 
   return (
     <main className="main">
       <section className="bdSection">
-        <form className="bdForm" action="">
+        <form className="bdForm" action={addNewColumnDb}>
           <div className="inputBlock">
             <div className="inputContainer">
               <label htmlFor="name">
                 Имя поля: 
               </label>
-              <input id="name" type="text" placeholder="столбец-1"/>
+              <input name="name" id="name" type="text" placeholder="столбец-1"/>
             </div>
             <div className="inputContainer">
               <label htmlFor="firstDate">
                 Первая запись:
               </label>
-              <input id="firstDate" type="text" placeholder="1" />
+              <input name="firstdata" id="firstDate" type="number" placeholder="1" />
             </div>
             <div className="inputContainer">
               <label htmlFor="lastDate">
                 Последняя запись: 
               </label>
-              <input id="lastDate" type="text" placeholder="100"/>
+              <input name="lastdata" id="lastDate" type="number" placeholder="100"/>
             </div>
           </div>
           <button type="submit">Добавить поле</button>
