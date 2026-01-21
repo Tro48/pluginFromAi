@@ -31,6 +31,44 @@ function range(start: number, end: number): string[] {
   return result;
 }
 
+const saveCsvData = (db:DataBase) => {
+  const headers = Array.from(db.keys());
+  const csvData: Record<string, string>[] = [];
+  const maxRows = Math.max(...Array.from(db.values()).map(arr => arr.length));
+  for (let rowIndex = 0; rowIndex < maxRows; rowIndex++) {
+    const row: Record<string, string> = {};
+    for (const header of headers) {
+      const columnValues = db.get(header);
+      if(!columnValues?.[rowIndex]) return
+      row[header] = columnValues?.[rowIndex] ?? '';
+    }
+    csvData.push(row);
+  }
+    const csv = Papa.unparse(csvData, {
+    header: true,
+    delimiter: ';',
+    quotes: false,
+    })
+
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+
+
+    const url = URL.createObjectURL(blob);
+
+
+
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'newDB';
+    link.style.display = 'none';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+
+
+    URL.revokeObjectURL(url);
+}
 
 const normaliseDB = (dataBase:Row[]):DataBase => {
   const normDB = new Map();
@@ -312,7 +350,7 @@ export const App = () => {
           <input ref={downloadFileRef} type="file" onChange={handleFileUpload} style={{display: 'none'}} />
           <button type="button" onClick={()=>{setClearClick(true)}}>Очистить БД</button>
           <button type="button" onClick={heandButtonDwClick}>Загрузить БД</button>
-          <button>Сохранить БД</button>
+          <button type="button" onClick={()=>saveCsvData(dataBase)}>Сохранить БД</button>
         </div>
       </section>
       <section className="settingsSection">
