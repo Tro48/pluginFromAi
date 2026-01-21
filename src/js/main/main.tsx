@@ -3,9 +3,10 @@ import { CornerLeftUp, CornerRightUp } from 'lucide-react';
 import Papa from "papaparse";
 import type { ChangeEvent } from "react";
 import { useEffect, useRef, useState } from "react";
+import { ColumnItem } from "../components/ColumnItem";
 import CustomSelect from "../components/CustomSelect/CustomSelect";
-import "./main.css";
 import CSInterface from "../lib/cep/csinterface";
+import "./main.css";
 
 type DataBase = Map<string, string[]>;
 type Row = {
@@ -42,7 +43,7 @@ const saveCsvData = (db:DataBase) => {
     const row: Record<string, string> = {};
     for (const header of headers) {
       const columnValues = db.get(header);
-      if(!columnValues?.[rowIndex]) return
+      // if(!columnValues?.[rowIndex]) return
       row[header] = columnValues?.[rowIndex] ?? '';
     }
     csvData.push(row);
@@ -58,12 +59,11 @@ const saveCsvData = (db:DataBase) => {
         try {
           fs.writeFileSync(filePath, csv, 'utf8');
           alert(`Файл сохранен в ${filePath}`);
-        } catch (error) {
-          alert(`Ошибка записи: ${error.message}`)
+        } catch {
+          alert(`Ошибка записи`)
         }
       }
     })
-
 }
 
 const normaliseDB = (dataBase:Row[]):DataBase => {
@@ -161,7 +161,6 @@ export const App = () => {
   const [color, setColor] = useState(settings.color);
   const [fontSize, setFontSize] = useState<number>(settings.fontSize as number);
   const [isGenerate, setIsGenerate] = useState(false);
-  const [dbItemClick, setDbItemClick] = useState(false);
   const [clearClick, setClearClick] = useState(false);
   const [newColumn, setNewColumn] = useState<Column | null>(null);
 
@@ -304,7 +303,7 @@ export const App = () => {
 
   useEffect(() => {
     if(!newColumn) return
-    setDataBase(dataBase.set(newColumn.name, newColumn.data))
+    setDataBase(new Map(dataBase).set(newColumn.name, newColumn.data));
     setNewColumn(null);
   }, [newColumn, dataBase])
 
@@ -336,10 +335,9 @@ export const App = () => {
         </form>
         <ul className="dbList">
           {dataBase ? Array.from(dataBase.entries()).map((column)=> {
-            return (<li onClick={()=>setDbItemClick(!dbItemClick)} key={column[0]} className={`dbItem ${dbItemClick? 'dbItem-active': ''}`}>
-            <p className="dbHeader">{column[0]}</p>
-            <p className="dbValue">{`${column[1][0]}...${column[1][column[1].length -1]}`}</p>
-          </li>)
+            return (
+              <ColumnItem column={column}/>
+          )
           }): <p className="noDb">no database</p>}
         </ul>
         <div className="buttonBlock">
@@ -399,31 +397,11 @@ export const App = () => {
           </div>
         </div>
       </section>
-      {/* <section className="section">
-        <h3 className=""> настройки</h3>
-        <div className="">
-          <ButtonUI variant={'link'}>fgfdgdf</ButtonUI>
-        </div>
-      </section>
-      <section className="section">
-        <h3 className=""> база данных</h3>
-        <div className=""></div>
-      </section>
-      <section className=""></section> */}
-      
-      {/* {db.length > 0 && Object.keys(db[0]).map(col => (
-                <button key={col} onClick={() => bindFrame(col)}>Привязать {col}</button>
-            ))} */}
       <button onClick={()=>{setIsGenerate(!isGenerate)}} className="">
         { isGenerate? <span className="">ПОДОЖДИТЕ</span>
           : "ГЕНЕРИРОВАТЬ"
         }
         </button>
-            {/* <ul style={{display: 'grid', gridTemplateColumns:`1fr 1fr 1fr 1fr 1fr`, gap: '10px', padding: '40px'}}>
-                {codeList.map((code, index) => (
-                    <li key={index} ><div dangerouslySetInnerHTML={{ __html: code }} /></li>
-                ))}
-            </ul> */}
     </main>
   );
 };

@@ -7,6 +7,7 @@ import { cep, CepOptions, runAction } from "vite-cep-plugin";
 import cepConfig from "./cep.config";
 import path from "path";
 import { extendscriptConfig } from "./vite.es.config";
+import * as fs from 'fs';
 const extensions = [".js", ".ts", ".tsx"];
 
 const devDist = "dist";
@@ -44,12 +45,38 @@ const config: CepOptions = {
 
 if (action) runAction(config, action);
 
+const rawJsxPlugin = () => {
+  return {
+    name: 'raw-jsx',
+    enforce: 'pre' as const,
+    resolveId(id: string) {
+      if (id.endsWith('?raw-jsx')) {
+        return id;
+      }
+      return null;
+    },
+    load(id: string) {
+      if (id.endsWith('?raw-jsx')) {
+        const filePath = id.slice(0, -8); // убираем ?raw-jsx
+        if (fs.existsSync(filePath)) {
+          const code = fs.readFileSync(filePath, 'utf-8');
+          return `export default ${JSON.stringify(code)};`;
+        } else {
+          throw new Error(`Файл не найден: ${filePath}`);
+        }
+      }
+      return null;
+    },
+  };
+};
+
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [
     macros.vite(),
     react(), 
-    cep(config)
+    cep(config),
+    rawJsxPlugin(),
   ],
   resolve: {
     alias: [{ find: "@", replacement: path.resolve(__dirname, "./src") }],
