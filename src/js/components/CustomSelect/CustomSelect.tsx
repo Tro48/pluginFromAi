@@ -7,14 +7,35 @@ type Option = {
 }
 
 interface CustomSelect {
-  options: Option[],
+  type?: 'text' | 'textXl' | 'code',
   value: any,
   onChange: (value: any) => void,
 }
 
-const CustomSelect = ({ options, value, onChange }:CustomSelect) => {
+const CustomSelect = ({ type = 'text', value, onChange }:CustomSelect) => {
   const [showOptions, setShowOptions] = useState(false);
   const [focusedOptionIndex, setFocusedOptionIndex] = useState(-1);
+  const options: Option[] = type === 'textXl' ? [
+    {value: 16, label:'16px'},
+    {value: 24, label:'24px'},
+    {value: 28, label:'28px'},
+    {value: 32, label:'32px'},
+    {value: 36, label:'36px'},
+    {value: 48, label:'48px'},
+  ] : type === 'code'? [
+    {value: 'number', label:'Текст или числа'},
+    {value: 'datamatrix', label:'Datamatrix'},
+    {value: 'ean8', label:'Ean-8'},
+    {value: 'ean13', label:'Ean-13'},
+    {value: 'code128', label:'Ean-128'},
+  ]:[
+    {value: 8, label:'8px'},
+    {value: 12, label:'12px'},
+    {value: 14, label:'14px'},
+    {value: 16, label:'16px'},
+    {value: 18, label:'18px'},
+    {value: 24, label:'24px'},
+  ];
   // Синхронизируем фокус при открытии
   useEffect(() => {
     if (showOptions) {

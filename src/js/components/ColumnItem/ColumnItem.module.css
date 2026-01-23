@@ -1,31 +1,42 @@
+
 .dbItem {
+    min-inline-size: 50px;
+    max-block-size: 100px;
+}
+.button {
     display: flex;
     flex-direction: column;
     justify-content: space-around;
     align-items: center;
-    min-inline-size: 50px;
-    max-block-size: 100px;
+    inline-size: 100%;
+    block-size: 100%;
     padding: 5px;
     background-color: var(--bg-color);
     border: 2px solid transparent;
     border-radius: 10px;
     opacity: 1;
     transition: border-color 0.3, opacity 0.3;
-    cursor: pointer;
     box-shadow: 3px 3px 10px 1px rgb(53, 53, 53);
+    cursor: pointer;
+    user-select: none;
 }
 
-.dbItem:hover {
+.button:hover {
     opacity: 0.8;
     transition: opacity 0.3;
 }
 
-.dbItem:active {
+.button:active {
     transform: scale(0.97);
     transition: transform 0.3;
 }
 
-.dbItemActive {
+.button:disabled {
+    transform: scale(1);
+    transition: transform 0.3;
+}
+
+.buttonActive {
     border-color: rgb(0, 128, 0);
     opacity: 0.8;
     transition: border-color 0.3, opacity 0.3;

@@ -5,10 +5,11 @@ import type { ChangeEvent } from "react";
 import { useEffect, useRef, useState } from "react";
 import { ColumnItem } from "../components/ColumnItem";
 import CustomSelect from "../components/CustomSelect/CustomSelect";
-import CSInterface from "../lib/cep/csinterface";
 import "./main.css";
+import { normaliseDB } from "../lib/utils/normaliseDB";
+import { range } from "../lib/utils/range";
+import { useCSInterface } from "../store/useCSInterface";
 
-type DataBase = Map<string, string[]>;
 type Row = {
   [key: string]: string
 }
@@ -18,86 +19,18 @@ type Column = {
   data: string[]
 }
 
-function range(start: number, end: number): string[] {
-  start = Math.floor(start);
-  end = Math.floor(end);
-
-  if (isNaN(start) || isNaN(end)) {
-    throw new Error('Аргументы должны быть числами');
-  }
-
-  const result: string[] = [];
-  for (let i = start; i <= end; i++) {
-    result.push(`${i}`);
-  }
-  return result;
-}
-
-const saveCsvData = (db:DataBase) => {
-  const csInterface = new CSInterface();
-  const fs = window.require('fs');
-  const headers = Array.from(db.keys());
-  const csvData: Record<string, string>[] = [];
-  const maxRows = Math.max(...Array.from(db.values()).map(arr => arr.length));
-  for (let rowIndex = 0; rowIndex < maxRows; rowIndex++) {
-    const row: Record<string, string> = {};
-    for (const header of headers) {
-      const columnValues = db.get(header);
-      // if(!columnValues?.[rowIndex]) return
-      row[header] = columnValues?.[rowIndex] ?? '';
-    }
-    csvData.push(row);
-  }
-    const csv = Papa.unparse(csvData, {
-    header: true,
-    delimiter: ';',
-    quotes: false,
-    })
-
-    csInterface.evalScript('File.saveDialog("Сохранить Базу Данных", "*.csv").fsName', (filePath)=>{
-      if (filePath && filePath !== 'null') {
-        try {
-          fs.writeFileSync(filePath, csv, 'utf8');
-          alert(`Файл сохранен в ${filePath}`);
-        } catch {
-          alert(`Ошибка записи`)
-        }
-      }
-    })
-}
-
-const normaliseDB = (dataBase:Row[]):DataBase => {
-  const normDB = new Map();
-  dataBase.forEach((row) => {
-    Object.keys(row).forEach((key)=> {
-      const value = row[key];
-      if (!normDB.has(key)) {
-        const data:string[] = [];
-        data.push(value)
-        normDB.set(key, data);
-      } else {
-        if (value) {
-          const data:string[] = normDB.get(key);
-          data.push(value)
-          normDB.set(key, data)
-        }
-      }
-    })
-  })
-  return normDB
-}
 
 const baseSettings: GenerateCode = {
   rotate: "N",
-    value: "0",
-    type: "number",
-    includetext: false,
-    backgroundcolor: '#2c2c2c',
-    color: "#000000",
-    transparent: true,
-    fontSize: 12,
-    width: 100,
-    height: 100
+  value: "0",
+  type: "number",
+  includetext: false,
+  backgroundcolor: '#2c2c2c',
+  color: "#000000",
+  transparent: true,
+  fontSize: 12,
+  width: 100,
+  height: 100
 }
 
 const getDefValue = (type:BarcodeType):string=> {
@@ -150,7 +83,7 @@ const init = ():GenerateCode => {
 export const App = () => {
   const downloadFileRef = useRef<HTMLInputElement|null>(null);
   const [downloadDb, setDownloadDb] = useState<Row[]|null>(null);
-  const [dataBase, setDataBase] = useState<DataBase>(new Map);
+  const [dataBase, setDataBase] = useState<Map<string, string[]>>(new Map);
   const [codePreview, setCodePreview] = useState<string>('');
   const [settings, setSettings] = useState<GenerateCode>(init());
   const [includetext, setIncludetext] = useState(settings.includetext);
@@ -163,6 +96,10 @@ export const App = () => {
   const [isGenerate, setIsGenerate] = useState(false);
   const [clearClick, setClearClick] = useState(false);
   const [newColumn, setNewColumn] = useState<Column | null>(null);
+  const saveDataBase = useCSInterface((state)=>state.saveDataBase);
+  const [testData, setTestData] = useState<string>('');
+  const initCS = useCSInterface((state) => state.init);
+  initCS();
 
   const heandButtonDwClick = () => {
     downloadFileRef.current?.click();
@@ -176,30 +113,6 @@ export const App = () => {
       data: range(formData.get("firstdata"), formData.get("lastdata"))
     })
   }
-
-  const codeTypesList = [
-    {value: 'number', label:'Текст или числа'},
-    {value: 'datamatrix', label:'Datamatrix'},
-    {value: 'ean8', label:'Ean-8'},
-    {value: 'ean13', label:'Ean-13'},
-    {value: 'code128', label:'Ean-128'},
-  ]
-  const textSizeList = [
-    {value: 8, label:'8px'},
-    {value: 12, label:'12px'},
-    {value: 14, label:'14px'},
-    {value: 16, label:'16px'},
-    {value: 18, label:'18px'},
-    {value: 24, label:'24px'},
-  ]
-  const textSizeListXl = [
-    {value: 16, label:'16px'},
-    {value: 24, label:'24px'},
-    {value: 28, label:'28px'},
-    {value: 32, label:'32px'},
-    {value: 36, label:'36px'},
-    {value: 48, label:'48px'},
-  ]
 
   const handleSelectChange = (value:BarcodeType):void => {
     const actualFontSize = init()
@@ -222,13 +135,7 @@ export const App = () => {
   const handleBgColorChange = (event: ChangeEvent<HTMLInputElement>): void => {
     setBgColor(event.target.value);
   };
-  // const [mapping, setMapping] = useState({}); // { "VDP_QR": "Column_Name" }
-  // const [codeList, setCodeList] = useState<string[]>([]);
-  // const csInterface = new CSInterface();
-  // const fs = window.require('fs');
-  // const path = window.require('path');
 
-  // 1. Загрузка базы данных
   const handleFileUpload = (e: ChangeEvent<HTMLInputElement>) => {
     if (e.target.files === null || downloadFileRef.current === null) return;
     const fileInput = downloadFileRef.current
@@ -243,35 +150,6 @@ export const App = () => {
       },
     });
   };
-  // 2. Привязка выделенного фрейма к колонке
-  // const bindFrame = (colName:string) => {
-  //     const frameName = `VDP_${colName}`;
-  //     csInterface.evalScript(`app.selection[0].name = "${frameName}"`);
-  //     setMapping({ ...mapping, [frameName]: colName });
-  // };
-
-
-  // const startGeneration = async () => {
-
-  //   for (let i = 0; i < downloadDb.length; i++) {
-  //     const row = downloadDb[i];
-  //     console.log(row)
-  //     // row.forEach((data) => {
-  //     //   console.log(data)
-  //     // });
-
-  //     // const itemsToProcess = [];
-
-  //     // for (const frameName in mapping) {
-  //     //     const colName = mapping[frameName as keyof typeof mapping];
-  //     //     const value = row[colName];
-  //     // }
-
-  //   }}
-
-  //   // Финальное сохранение
-  //   // csInterface.evalScript(`saveFinalPDF("/C/Output/Result_2026.pdf")`);
-  // };
 
   useEffect(() => {
       const delayDebounceFn = setTimeout(() => {
@@ -344,14 +222,14 @@ export const App = () => {
           <input ref={downloadFileRef} type="file" onChange={handleFileUpload} style={{display: 'none'}} />
           <button type="button" onClick={()=>{setClearClick(true)}}>Очистить БД</button>
           <button type="button" onClick={heandButtonDwClick}>Загрузить БД</button>
-          <button type="button" onClick={()=>saveCsvData(dataBase)}>Сохранить БД</button>
+          <button type="button" onClick={()=>saveDataBase(dataBase)}>Сохранить БД</button>
         </div>
       </section>
       <section className="settingsSection">
         <div className="settingsBlock">
           <div className="settingsBlockItem selectBlock">
             <label className="label">Выбрать тип данных:</label>
-            <CustomSelect options={codeTypesList} value={typeCode} onChange={handleSelectChange}/>
+            <CustomSelect type="code" value={typeCode} onChange={handleSelectChange}/>
           </div>
           <div className="settingsBlockItem textVisibleBlock">
             <label className="label" htmlFor="textVisible">Отображать текст ШК:</label>
@@ -360,9 +238,9 @@ export const App = () => {
           <div className="settingsBlockItem selectFontSize">
             <label className="label">Размер текста:</label>
             {typeCode === 'number'? 
-            <CustomSelect options={textSizeListXl} value={fontSize} onChange={setFontSize}/>
+            <CustomSelect type='textXl' value={fontSize} onChange={setFontSize}/>
             :
-            <CustomSelect options={textSizeList} value={fontSize} onChange={setFontSize}/>
+            <CustomSelect type='text' value={fontSize} onChange={setFontSize}/>
             }
             
           </div>
