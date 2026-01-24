@@ -52,7 +52,7 @@ function selectObject(textContent) {
 
         // 1. Создаем группу
         var targetGroup = doc.groupItems.add();
-        targetGroup.name = data.newName;
+        targetGroup.name = "VDP_" + data.newName;
 
         // 2. Дублируем исходный объект внутрь группы (как фон)
         var bgCopy = originalObj.duplicate(targetGroup, ElementPlacement.PLACEATBEGINNING);
@@ -118,25 +118,153 @@ function selectObject(textContent) {
         pointText.position = [pointText.position[0] - offsetX, pointText.position[1] - offsetY];
         originalObj.selected = false;
         targetGroup.selected = true;
-
-        return "Группа с Point Text создана";
-
+        return "OK";
     } catch (e) {
         return "JSX Error: " + e.message;
     }
 }
 
-
-
 function delObject(targetName) {
     try {
         var doc = app.activeDocument;
-        var item = doc.pageItems.getByName(targetName);
+        var item = doc.pageItems.getByName("VDP_" + targetName);
         if (item) {
             item.remove();
         }
     } catch (e) {
         return '';
+    }
+}
+
+function getVDPItemsListLength() {
+    try {
+        var doc = app.activeDocument;
+        var allItems = doc.pageItems;
+        var vdpList = [];
+
+        for (var i = 0; i < allItems.length; i++) {
+            var item = allItems[i];
+            // Проверяем, начинается ли имя объекта с "VDP_"
+            if (item.name && item.name.indexOf("VDP_") === 0) {
+                vdpList.push({
+                    name: item.name,
+                    type: item.typename,
+                    // Добавляем координаты для превью в UI, если нужно
+                    bounds: [
+                        Math.round(item.visibleBounds[0]), // Left
+                        Math.round(item.visibleBounds[1])  // Top
+                    ]
+                });
+            }
+        }
+        // Возвращаем результат как строку
+        return vdpList.length.toString();
+    } catch (e) {
+        return JSON.stringify({ error: e.message });
+    }
+}
+
+function exportBackgroundTemplate(params) {
+    try {
+        if (app.documents.length === 0) return "Ошибка: Документ не открыт";
+        var doc = app.activeDocument;
+        
+        var data = JSON.parse(params);
+        var count = parseInt(data.count); 
+        var tempPath = data.tempPath;
+        var layers = doc.layers;
+        if (isNaN(count) || count <= 0) return "Ошибка: неверное количество элементов для экспорта";
+
+        var allItems = [];
+        var noGroupItems = [];
+
+        if (layers.length === 1) {
+        for (var i = 0; i < doc.pageItems.length; i++) {
+            var item = doc.pageItems[i];
+            if (item.parent.name === layers[0].name && item.typename === "GroupItem" ) {
+                allItems.push(item);
+            }
+            if (item.parent.name === layers[0].name && item.typename !== "GroupItem" ) {
+                noGroupItems.push(item);
+            }
+        }}
+        var totalItems = allItems.length;
+        alert("Всего групповых объектов в документе: " + totalItems);
+        alert("Экспортируемых объектов: " + count);
+
+        if (totalItems === 0) return "Ошибка: В документе нет объектов";
+        if (count > totalItems) count = totalItems;
+
+        // 1. Определяем нижние count элементов
+        var targetElements = [];
+        var startIndex = totalItems - count;
+        
+        for (var i = startIndex; i < totalItems; i++) {
+            targetElements.push(allItems[i]);
+        }
+
+        // 2. Скрываем все элементы кроме нижних count
+        for (var j = 0; j < totalItems; j++) {
+            var isTarget = false;
+            for (var k = 0; k < targetElements.length; k++) {
+                if (allItems[j] === targetElements[k]) {
+                    isTarget = true;
+                    break;
+                }
+            }
+            if (isTarget) {
+                allItems[j].hidden = false;
+                allItems[j].locked = false;
+            } else {
+                allItems[j].hidden = true;
+            }
+        }
+        for (var n = 0; n < noGroupItems.length; n++) {
+            noGroupItems[n].hidden = true;
+        }
+
+        // 3. Сохраняем видимую часть в сжатом PDF
+        var pdfOptions = new PDFSaveOptions();
+        pdfOptions.preserveEditability = false;
+        pdfOptions.optimization = true;
+        pdfOptions.compressionType = 2;
+
+        var bgFile = new File(tempPath);
+        doc.saveAs(bgFile, pdfOptions);
+
+        // 4. Удаляем видимые элементы (targetElements)
+        for (var d = 0; d < targetElements.length; d++) {
+            try {
+                if (targetElements[d].typename !== "Artboard") {
+                    targetElements[d].remove();
+                }
+            } catch (e) {
+                // Уже удален
+            }
+        }
+
+        // 5. Добавляем ссылку на сжатый файл
+        var placedBg = doc.placedItems.add();
+        placedBg.file = bgFile;
+        
+        var ab = doc.artboards[0];
+        placedBg.position = [ab.artboardRect[0], ab.artboardRect[1]];
+
+        // Отправляем ссылку в самый низ
+        placedBg.zOrder(ZOrderMethod.SENDTOBACK);
+        if (doc.pageItems[doc.pageItems.length - 2].typename !== 'GroupItem') {
+            placedBg.zOrder(ZOrderMethod.BRINGFORWARD);
+        }
+
+        // 6. Показываем все оставшиеся элементы
+        for (var s = 0; s < doc.pageItems.length; s++) {
+            doc.pageItems[s].hidden = false;
+        }
+
+        return "Экспортировано " + count + " элементов. Ссылка на фон добавлена.";
+
+    } catch (e) {
+        return "JSX Error: " + e.message + " (Line: " + e.line + ")";
     }
 }
 

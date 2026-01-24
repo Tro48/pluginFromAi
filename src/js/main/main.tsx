@@ -81,6 +81,7 @@ const init = ():GenerateCode => {
 }
 
 export const App = () => {
+  const firstRender = useRef(false);
   const downloadFileRef = useRef<HTMLInputElement|null>(null);
   const [downloadDb, setDownloadDb] = useState<Row[]|null>(null);
   const [dataBase, setDataBase] = useState<Map<string, string[]>>(new Map);
@@ -97,9 +98,21 @@ export const App = () => {
   const [clearClick, setClearClick] = useState(false);
   const [newColumn, setNewColumn] = useState<Column | null>(null);
   const saveDataBase = useCSInterface((state)=>state.saveDataBase);
-  const [testData, setTestData] = useState<string>('');
+  const saveTemplate = useCSInterface((state)=>state.saveBgTemplate);
+  const bgpath = useCSInterface((state)=>state.bgpath);
+  const vdpItemsLength = useCSInterface((state)=>state.vdpItemsLength);
   const initCS = useCSInterface((state) => state.init);
-  initCS();
+useEffect(() => {
+  if(firstRender.current) return;
+    initCS();
+    firstRender.current = true;
+  }, [initCS])
+
+  useEffect(()=>{
+    if(!isGenerate) return;
+    saveTemplate(bgpath);
+  }, [isGenerate])
+
 
   const heandButtonDwClick = () => {
     downloadFileRef.current?.click();
@@ -280,6 +293,7 @@ export const App = () => {
           : "ГЕНЕРИРОВАТЬ"
         }
         </button>
+        <p><span>VDP items in AI: {vdpItemsLength}</span></p>
     </main>
   );
 };

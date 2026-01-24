@@ -1,27 +1,40 @@
-import {create} from 'zustand';
 import CSInterface from "@/js/lib/cep/csinterface";
 import scriptJsx from "@/jsx/script.jsx?raw-jsx";
-import { SelectedObject } from '../types/typesUseCSInterface';
 import Papa from "papaparse";
+import { create } from 'zustand';
+import { SelectedObject } from '../types/typesUseCSInterface';
+const path = window.require('path');
+const os = window.require('os');
+const tempFolder = os.tmpdir(); // Например: C:\Users\Admin\AppData\Local\Temp
 
 interface UseCSInterface {
     CSInterface: CSInterface,
     activeFrames: SelectedObject[],
+    vdpItemsLength: number,
+    bgpath: string,
     init: () => void,
     getActiveFrames: () => void,
     saveDataBase: (db: Map<string, string[]>) => void,
     selectObject: (name: string) => void,
     clearObject: (targetName: string) => void,
+    saveBgTemplate: (filePath:string) => void,
 }
 
 export const useCSInterface = create<UseCSInterface>((set, get) => ({
     CSInterface: new CSInterface(),
     activeFrames: [],
+    vdpItemsLength: 0,
+    bgpath: path.join(tempFolder, 'ai_bg_template.pdf').replace(/\\/g, '/'),
     init: () => {
         const { CSInterface } = get();
         // Загружаем только основной файл скрипта один раз
-        CSInterface.evalScript(scriptJsx, () => {
-            console.log("ExtendScript логика загружена");
+        CSInterface.evalScript(scriptJsx, (result: string) => {
+            console.log("Результат загрузки скрипта:", result);
+            if (result && result !== "undefined") {
+                alert("Ошибка загрузки ExtendScript: " + result);
+            } else {
+                console.log("ExtendScript логика загружена");
+            }
         });
     },
     getActiveFrames: () => {
@@ -74,13 +87,32 @@ export const useCSInterface = create<UseCSInterface>((set, get) => ({
     selectObject: (name) => {
         const {CSInterface} = get();
         const data = { newName: name};
-        // Превращаем объект в строку и передаем как аргумент функции в JSX
-        const script = `selectObject('${JSON.stringify(data)}')`;
+        CSInterface.evalScript(`selectObject('${JSON.stringify(data)}')`, () => {})
+        CSInterface.evalScript('getVDPItemsListLength()', (data:string) => {
+            set((state)=>({...state, vdpItemsLength: Number(data)}))
+        })
+    },
         
-        CSInterface.evalScript(script, () => {})},
     clearObject: (targetName) => {
         const {CSInterface} = get();
         const script = `delObject('${targetName}')`;
         CSInterface.evalScript(script, () => {})
-    }
+        CSInterface.evalScript('getVDPItemsListLength()', (data:string) => {
+            set((state)=>({...state, vdpItemsLength: Number(data)}))
+        })
+    },
+    saveBgTemplate: (filePath:string) => {
+        const {vdpItemsLength } = get();
+        const {CSInterface} = get();
+        const params = JSON.stringify({
+            tempPath: filePath,
+            count: vdpItemsLength,
+        });
+
+        const script = `exportBackgroundTemplate('${params}')`;
+        CSInterface.evalScript(script, (data:string) => { 
+            alert(data) 
+            set((state)=>({...state, bgpath: filePath}))
+        })
+    },
 }))
