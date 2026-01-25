@@ -268,3 +268,20 @@ function exportBackgroundTemplate(params) {
     }
 }
 
+function savePdf(params){
+    try {
+        var doc = app.activeDocument;
+        var data = JSON.parse(params);
+        var tempPath = data.tempPath;
+        var pdfOptions = new PDFSaveOptions();
+        pdfOptions.preserveEditability = false;
+        pdfOptions.optimization = true;
+        pdfOptions.compressionType = 2;
+
+        var pdfFile = new File(tempPath);
+        doc.saveAs(pdfFile, pdfOptions);
+        return "PDF сохранен по пути: " + tempPath;
+    } catch (error) {
+        return "JSX Error: " + error.message;
+    }
+}

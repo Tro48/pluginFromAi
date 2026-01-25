@@ -9,6 +9,8 @@ import "./main.css";
 import { normaliseDB } from "../lib/utils/normaliseDB";
 import { range } from "../lib/utils/range";
 import { useCSInterface } from "../store/useCSInterface";
+import { ProgressBar } from "../components/ProgressBar";
+import { useProgressStore } from "../store/useProgress";
 
 type Row = {
   [key: string]: string
@@ -100,9 +102,12 @@ export const App = () => {
   const saveDataBase = useCSInterface((state)=>state.saveDataBase);
   const saveTemplate = useCSInterface((state)=>state.saveBgTemplate);
   const bgpath = useCSInterface((state)=>state.bgpath);
-  const vdpItemsLength = useCSInterface((state)=>state.vdpItemsLength);
   const initCS = useCSInterface((state) => state.init);
-useEffect(() => {
+  const tempFolderPath = useCSInterface((state) => state.tempFolderPath);
+  const savePdf = useCSInterface((state) => state.savePdf);
+  const setProgress = useProgressStore((state) => state.setProgress);
+  const setGenerating = useProgressStore((state) => state.setGenerating);
+  useEffect(() => {
   if(firstRender.current) return;
     initCS();
     firstRender.current = true;
@@ -293,7 +298,8 @@ useEffect(() => {
           : "ГЕНЕРИРОВАТЬ"
         }
         </button>
-        <p><span>VDP items in AI: {vdpItemsLength}</span></p>
+        <button onClick={()=>{savePdf(tempFolderPath, 'test.pdf')}}>savepdf</button>
+        <ProgressBar />
     </main>
   );
 };

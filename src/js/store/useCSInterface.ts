@@ -12,12 +12,15 @@ interface UseCSInterface {
     activeFrames: SelectedObject[],
     vdpItemsLength: number,
     bgpath: string,
+    tempFolderPath: string,
     init: () => void,
     getActiveFrames: () => void,
     saveDataBase: (db: Map<string, string[]>) => void,
     selectObject: (name: string) => void,
     clearObject: (targetName: string) => void,
     saveBgTemplate: (filePath:string) => void,
+    duplicateLastArtboard: () => void,
+    savePdf: (filePath: string, fileName: string) => void,
 }
 
 export const useCSInterface = create<UseCSInterface>((set, get) => ({
@@ -25,8 +28,23 @@ export const useCSInterface = create<UseCSInterface>((set, get) => ({
     activeFrames: [],
     vdpItemsLength: 0,
     bgpath: path.join(tempFolder, 'ai_bg_template.pdf').replace(/\\/g, '/'),
+    tempFolderPath: path.join(tempFolder, 'ai_temp').replace(/\\/g, '/'),
     init: () => {
-        const { CSInterface } = get();
+        const { CSInterface, tempFolderPath } = get();
+        const fs = window.require('fs');
+        
+        // Создаем папку ai_temp, если она не существует
+        try {
+            if (!fs.existsSync(tempFolderPath)) {
+                fs.mkdirSync(tempFolderPath, { recursive: true });
+                console.log("Папка ai_temp создана:", tempFolderPath);
+            } else {
+                console.log("Папка ai_temp уже существует:", tempFolderPath);
+            }
+        } catch (error) {
+            console.error("Ошибка создания папки ai_temp:", error);
+        }
+        
         // Загружаем только основной файл скрипта один раз
         CSInterface.evalScript(scriptJsx, (result: string) => {
             console.log("Результат загрузки скрипта:", result);
@@ -115,4 +133,18 @@ export const useCSInterface = create<UseCSInterface>((set, get) => ({
             set((state)=>({...state, bgpath: filePath}))
         })
     },
+    duplicateLastArtboard: () => {
+        const {CSInterface} = get();
+        CSInterface.evalScript('duplicateLastArtboard()', (data:string) => { 
+            alert(data) 
+        })
+    },
+    savePdf: (filePath: string, fileName: string) => {
+        const {CSInterface} = get();
+        const params = {
+            tempPath: filePath + '/' + fileName,
+        }
+        const script = `savePdf('${JSON.stringify(params)}')`;
+        CSInterface.evalScript(script, (data:string) => {alert(data)})
+},
 }))
