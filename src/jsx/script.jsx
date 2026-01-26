@@ -127,10 +127,19 @@ function selectObject(textContent) {
 function delObject(targetName) {
     try {
         var doc = app.activeDocument;
-        var item = doc.pageItems.getByName("VDP_" + targetName);
-        if (item) {
-            item.remove();
-        }
+        var allItems = doc.layers[0].pageItems;
+        // var item = doc.pageItems.getByName("VDP_" + targetName);
+        // alert(item)
+        // if (item) {
+        //     item.remove();
+        // }
+        
+        for (var i = 0; i < allItems.length; i++) {
+            var item = doc.pageItems.getByName("VDP_" + targetName);
+            if (item) {
+                item.remove();
+            }
+    }
     } catch (e) {
         return '';
     }

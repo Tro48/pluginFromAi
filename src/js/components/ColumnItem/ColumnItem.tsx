@@ -20,7 +20,7 @@ export const ColumnItem = ({column }:{column:[string, string[]]}) => {
         } else {
             // --- ЭТО ОДИНОЧНЫЙ КЛИК (ждем 300мс) ---
             timerRef.current = setTimeout(() => {
-                selectObject(column[0])
+                selectObject(name)
                 setIsActive(true)
                 timerRef.current = null;
             }, 300); // 300мс — стандартный интервал
