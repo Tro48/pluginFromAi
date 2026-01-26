@@ -122,6 +122,7 @@ export const useCSInterface = create<UseCSInterface>((set, get) => ({
     saveBgTemplate: (filePath:string) => {
         const {vdpItemsLength } = get();
         const {CSInterface} = get();
+        alert(vdpItemsLength)
         const params = JSON.stringify({
             tempPath: filePath,
             count: vdpItemsLength,

@@ -139,13 +139,13 @@ function delObject(targetName) {
 function getVDPItemsListLength() {
     try {
         var doc = app.activeDocument;
-        var allItems = doc.pageItems;
+        var allItems = doc.layers[0].pageItems;
         var vdpList = [];
 
         for (var i = 0; i < allItems.length; i++) {
             var item = allItems[i];
             // Проверяем, начинается ли имя объекта с "VDP_"
-            if (item.name && item.name.indexOf("VDP_") === 0) {
+            if (item.typename === 'GroupItem' && item.name.indexOf("VDP_") === 0) {
                 vdpList.push({
                     name: item.name,
                     type: item.typename,
@@ -168,7 +168,6 @@ function exportBackgroundTemplate(params) {
     try {
         if (app.documents.length === 0) return "Ошибка: Документ не открыт";
         var doc = app.activeDocument;
-        
         var data = JSON.parse(params);
         var count = parseInt(data.count); 
         var tempPath = data.tempPath;

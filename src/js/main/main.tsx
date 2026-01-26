@@ -299,7 +299,7 @@ export const App = () => {
         }
         </button>
         <button onClick={()=>{savePdf(tempFolderPath, 'test.pdf')}}>savepdf</button>
-        <ProgressBar />
+        {/* <ProgressBar /> */}
     </main>
   );
 };
