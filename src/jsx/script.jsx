@@ -171,22 +171,9 @@ function exportBackgroundTemplate(params) {
         var data = JSON.parse(params);
         var count = parseInt(data.count); 
         var tempPath = data.tempPath;
-        var layers = doc.layers;
         if (isNaN(count) || count <= 0) return "Ошибка: неверное количество элементов для экспорта";
 
-        var allItems = [];
-        var noGroupItems = [];
-
-        if (layers.length === 1) {
-        for (var i = 0; i < doc.pageItems.length; i++) {
-            var item = doc.pageItems[i];
-            if (item.parent.name === layers[0].name && item.typename === "GroupItem" ) {
-                allItems.push(item);
-            }
-            if (item.parent.name === layers[0].name && item.typename !== "GroupItem" ) {
-                noGroupItems.push(item);
-            }
-        }}
+        var allItems = doc.layers[0].pageItems;
         var totalItems = allItems.length;
         alert("Всего групповых объектов в документе: " + totalItems);
         alert("Экспортируемых объектов: " + count);
@@ -217,9 +204,6 @@ function exportBackgroundTemplate(params) {
             } else {
                 allItems[j].hidden = true;
             }
-        }
-        for (var n = 0; n < noGroupItems.length; n++) {
-            noGroupItems[n].hidden = true;
         }
 
         // 3. Сохраняем видимую часть в сжатом PDF
