@@ -173,11 +173,14 @@ function exportBackgroundTemplate(params) {
         // 1. Определяем элементы которые нужно скрыть
         var vdpItemsElements = []
         
-        for (var i = 0; i < vdpItems.length; i++) {
-            if (allItems[i].name === vdpItems[i]) {
-                allItems[i].hidden = true;
-                allItems[i].locked = true;
-                vdpItemsElements.push(allItems[i]);
+        for (var i = 0; i < allItems.length; i++) {
+            for (var j = 0; j < vdpItems.length; j++) {
+                if (allItems[i].name === vdpItems[j]) {
+                    allItems[i].hidden = true;
+                    allItems[i].locked = true;
+                    vdpItemsElements.push(allItems[i]);
+                    break;
+                }
             }
         }
 
@@ -210,9 +213,6 @@ function exportBackgroundTemplate(params) {
 
         // Отправляем ссылку в самый низ
         placedBg.zOrder(ZOrderMethod.SENDTOBACK);
-        if (doc.pageItems[doc.pageItems.length - 2].typename !== 'GroupItem') {
-            placedBg.zOrder(ZOrderMethod.BRINGFORWARD);
-        }
 
         // 6. Показываем все оставшиеся элементы
         for (var s = 0; s < vdpItemsElements.length; s++) {
