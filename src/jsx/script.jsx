@@ -128,12 +128,6 @@ function delObject(targetName) {
     try {
         var doc = app.activeDocument;
         var allItems = doc.layers[0].pageItems;
-        // var item = doc.pageItems.getByName("VDP_" + targetName);
-        // alert(item)
-        // if (item) {
-        //     item.remove();
-        // }
-        
         for (var i = 0; i < allItems.length; i++) {
             var item = doc.pageItems.getByName("VDP_" + targetName);
             if (item) {
@@ -145,7 +139,7 @@ function delObject(targetName) {
     }
 }
 
-function getVDPItemsListLength() {
+function getVDPItemsList() {
     try {
         var doc = app.activeDocument;
         var allItems = doc.layers[0].pageItems;
@@ -155,19 +149,11 @@ function getVDPItemsListLength() {
             var item = allItems[i];
             // Проверяем, начинается ли имя объекта с "VDP_"
             if (item.typename === 'GroupItem' && item.name.indexOf("VDP_") === 0) {
-                vdpList.push({
-                    name: item.name,
-                    type: item.typename,
-                    // Добавляем координаты для превью в UI, если нужно
-                    bounds: [
-                        Math.round(item.visibleBounds[0]), // Left
-                        Math.round(item.visibleBounds[1])  // Top
-                    ]
-                });
+                vdpList.push(item.name);
             }
         }
         // Возвращаем результат как строку
-        return vdpList.length.toString();
+        return JSON.stringify(vdpList);
     } catch (e) {
         return JSON.stringify({ error: e.message });
     }
@@ -178,42 +164,37 @@ function exportBackgroundTemplate(params) {
         if (app.documents.length === 0) return "Ошибка: Документ не открыт";
         var doc = app.activeDocument;
         var data = JSON.parse(params);
-        var count = parseInt(data.count); 
+        var vdpItems = data.vdpItems; 
         var tempPath = data.tempPath;
-        if (isNaN(count) || count <= 0) return "Ошибка: неверное количество элементов для экспорта";
-
         var allItems = doc.layers[0].pageItems;
-        var totalItems = allItems.length;
-        alert("Всего групповых объектов в документе: " + totalItems);
-        alert("Экспортируемых объектов: " + count);
 
-        if (totalItems === 0) return "Ошибка: В документе нет объектов";
-        if (count > totalItems) count = totalItems;
+        if (allItems.length === 0) return "Ошибка: В документе нет объектов";
 
-        // 1. Определяем нижние count элементов
-        var targetElements = [];
-        var startIndex = totalItems - count;
+        // 1. Определяем элементы которые нужно скрыть
+        var vdpItemsElements = []
         
-        for (var i = startIndex; i < totalItems; i++) {
-            targetElements.push(allItems[i]);
+        for (var i = 0; i < vdpItems.length; i++) {
+            var item = allItems.getByName(vdpItems[i]);
+            item.hidden = true
+            vdpItemsElements.push(item);
         }
 
-        // 2. Скрываем все элементы кроме нижних count
-        for (var j = 0; j < totalItems; j++) {
-            var isTarget = false;
-            for (var k = 0; k < targetElements.length; k++) {
-                if (allItems[j] === targetElements[k]) {
-                    isTarget = true;
-                    break;
-                }
-            }
-            if (isTarget) {
-                allItems[j].hidden = false;
-                allItems[j].locked = false;
-            } else {
-                allItems[j].hidden = true;
-            }
-        }
+        // 2. Скрываем vdp items
+        // for (var j = 0; j < allItems.length; j++) {
+        //     var isTarget = true;
+        //     for (var k = 0; k < vdpItemsElements.length; k++) {
+        //         if (allItems[j] === vdpItemsElements[k]) {
+        //             isTarget = false;
+        //             break;
+        //         }
+        //     }
+        //     if (isTarget) {
+        //         allItems[j].hidden = false;
+        //         allItems[j].locked = false;
+        //     } else {
+        //         allItems[j].hidden = true;
+        //     }
+        // }
 
         // 3. Сохраняем видимую часть в сжатом PDF
         var pdfOptions = new PDFSaveOptions();
@@ -224,11 +205,11 @@ function exportBackgroundTemplate(params) {
         var bgFile = new File(tempPath);
         doc.saveAs(bgFile, pdfOptions);
 
-        // 4. Удаляем видимые элементы (targetElements)
-        for (var d = 0; d < targetElements.length; d++) {
+        // 4. Удаляем видимые элементы
+        for (var d = 0; d < allItems.length; d++) {
             try {
-                if (targetElements[d].typename !== "Artboard") {
-                    targetElements[d].remove();
+                if (allItems[d].hidden === false) {
+                    allItems[d].remove();
                 }
             } catch (e) {
                 // Уже удален
@@ -244,16 +225,16 @@ function exportBackgroundTemplate(params) {
 
         // Отправляем ссылку в самый низ
         placedBg.zOrder(ZOrderMethod.SENDTOBACK);
-        if (doc.pageItems[doc.pageItems.length - 2].typename !== 'GroupItem') {
-            placedBg.zOrder(ZOrderMethod.BRINGFORWARD);
-        }
+        // if (doc.pageItems[doc.pageItems.length - 2].typename !== 'GroupItem') {
+        //     placedBg.zOrder(ZOrderMethod.BRINGFORWARD);
+        // }
 
         // 6. Показываем все оставшиеся элементы
-        for (var s = 0; s < doc.pageItems.length; s++) {
-            doc.pageItems[s].hidden = false;
+        for (var s = 0; s < vdpItemsElements.length; s++) {
+            vdpItemsElements[s].hidden = false;
         }
 
-        return "Экспортировано " + count + " элементов. Ссылка на фон добавлена.";
+        return "Экспортировано. Ссылка на фон добавлена.";
 
     } catch (e) {
         return "JSX Error: " + e.message + " (Line: " + e.line + ")";

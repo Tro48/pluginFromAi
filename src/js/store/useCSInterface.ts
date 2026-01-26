@@ -10,7 +10,7 @@ const tempFolder = os.tmpdir(); // Например: C:\Users\Admin\AppData\Loca
 interface UseCSInterface {
     CSInterface: CSInterface,
     activeFrames: SelectedObject[],
-    vdpItemsLength: number,
+    vdpItems: string[],
     bgpath: string,
     tempFolderPath: string,
     init: () => void,
@@ -26,7 +26,7 @@ interface UseCSInterface {
 export const useCSInterface = create<UseCSInterface>((set, get) => ({
     CSInterface: new CSInterface(),
     activeFrames: [],
-    vdpItemsLength: 0,
+    vdpItems: [],
     bgpath: path.join(tempFolder, 'ai_bg_template.pdf').replace(/\\/g, '/'),
     tempFolderPath: path.join(tempFolder, 'ai_temp').replace(/\\/g, '/'),
     init: () => {
@@ -106,8 +106,9 @@ export const useCSInterface = create<UseCSInterface>((set, get) => ({
         const {CSInterface} = get();
         const data = { newName: name};
         CSInterface.evalScript(`selectObject('${JSON.stringify(data)}')`, () => {})
-        CSInterface.evalScript('getVDPItemsListLength()', (data:string) => {
-            set((state)=>({...state, vdpItemsLength: Number(data)}))
+        CSInterface.evalScript('getVDPItemsList()', (data:string) => {
+            const vdpItems = JSON.parse(data);
+            set((state)=>({...state, vdpItems: vdpItems}))
         })
     },
         
@@ -115,17 +116,17 @@ export const useCSInterface = create<UseCSInterface>((set, get) => ({
         const {CSInterface} = get();
         const script = `delObject('${targetName}')`;
         CSInterface.evalScript(script, () => {})
-        CSInterface.evalScript('getVDPItemsListLength()', (data:string) => {
-            set((state)=>({...state, vdpItemsLength: Number(data)}))
+        CSInterface.evalScript('getVDPItemsList()', (data:string) => {
+            const vdpItems = JSON.parse(data);
+            set((state)=>({...state, vdpItems: vdpItems}))
         })
     },
     saveBgTemplate: (filePath:string) => {
-        const {vdpItemsLength } = get();
+        const {vdpItems } = get();
         const {CSInterface} = get();
-        alert(vdpItemsLength)
         const params = JSON.stringify({
             tempPath: filePath,
-            count: vdpItemsLength,
+            vdpItems
         });
 
         const script = `exportBackgroundTemplate('${params}')`;
