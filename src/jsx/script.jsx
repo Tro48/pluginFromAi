@@ -174,27 +174,12 @@ function exportBackgroundTemplate(params) {
         var vdpItemsElements = []
         
         for (var i = 0; i < vdpItems.length; i++) {
-            var item = allItems.getByName(vdpItems[i]);
-            item.hidden = true
-            vdpItemsElements.push(item);
+            if (allItems[i].name === vdpItems[i]) {
+                allItems[i].hidden = true;
+                allItems[i].locked = true;
+                vdpItemsElements.push(allItems[i]);
+            }
         }
-
-        // 2. Скрываем vdp items
-        // for (var j = 0; j < allItems.length; j++) {
-        //     var isTarget = true;
-        //     for (var k = 0; k < vdpItemsElements.length; k++) {
-        //         if (allItems[j] === vdpItemsElements[k]) {
-        //             isTarget = false;
-        //             break;
-        //         }
-        //     }
-        //     if (isTarget) {
-        //         allItems[j].hidden = false;
-        //         allItems[j].locked = false;
-        //     } else {
-        //         allItems[j].hidden = true;
-        //     }
-        // }
 
         // 3. Сохраняем видимую часть в сжатом PDF
         var pdfOptions = new PDFSaveOptions();
@@ -206,7 +191,7 @@ function exportBackgroundTemplate(params) {
         doc.saveAs(bgFile, pdfOptions);
 
         // 4. Удаляем видимые элементы
-        for (var d = 0; d < allItems.length; d++) {
+        for (var d = allItems.length - 1; d >= vdpItemsElements.length; d--) {
             try {
                 if (allItems[d].hidden === false) {
                     allItems[d].remove();
@@ -225,12 +210,13 @@ function exportBackgroundTemplate(params) {
 
         // Отправляем ссылку в самый низ
         placedBg.zOrder(ZOrderMethod.SENDTOBACK);
-        // if (doc.pageItems[doc.pageItems.length - 2].typename !== 'GroupItem') {
-        //     placedBg.zOrder(ZOrderMethod.BRINGFORWARD);
-        // }
+        if (doc.pageItems[doc.pageItems.length - 2].typename !== 'GroupItem') {
+            placedBg.zOrder(ZOrderMethod.BRINGFORWARD);
+        }
 
         // 6. Показываем все оставшиеся элементы
         for (var s = 0; s < vdpItemsElements.length; s++) {
+            vdpItemsElements[s].locked = false;
             vdpItemsElements[s].hidden = false;
         }
 
@@ -258,3 +244,4 @@ function savePdf(params){
         return "JSX Error: " + error.message;
     }
 }
+
