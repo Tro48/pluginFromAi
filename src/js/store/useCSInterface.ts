@@ -13,7 +13,7 @@ interface UseCSInterface {
     vdpItems: string[],
     bgpath: string,
     tempFolderPath: string,
-    newPageNames: string[],
+    pageNames: string[],
     init: () => void,
     getActiveFrames: () => void,
     saveDataBase: (db: Map<string, string[]>) => void,
@@ -22,14 +22,15 @@ interface UseCSInterface {
     saveBgTemplate: (filePath:string) => void,
     duplicateLastArtboard: () => void,
     savePdf: (filePath: string, fileName: string) => void,
-    drawData: (data:string) => void
+    drawData: (data:{[key:string]: string[]}[]) => void,
+    setPageNames: (name:string[]) => void
 }
 
 export const useCSInterface = create<UseCSInterface>((set, get) => ({
     CSInterface: new CSInterface(),
     activeFrames: [],
     vdpItems: [],
-    newPageNames: [],
+    pageNames: [],
     bgpath: path.join(tempFolder, 'ai_bg_template.pdf').replace(/\\/g, '/'),
     tempFolderPath: path.join(tempFolder, 'ai_temp').replace(/\\/g, '/'),
     init: () => {
@@ -113,8 +114,7 @@ export const useCSInterface = create<UseCSInterface>((set, get) => ({
             const vdpItems = JSON.parse(data);
             set((state)=>({...state, vdpItems: vdpItems}))
         })
-    },
-        
+    },      
     clearObject: (targetName) => {
         const {CSInterface} = get();
         const script = `delObject('${targetName}')`;
@@ -151,12 +151,13 @@ export const useCSInterface = create<UseCSInterface>((set, get) => ({
         }
         const script = `savePdf('${JSON.stringify(params)}')`;
         CSInterface.evalScript(script, (data:string) => {alert(data)})
-},
-    drawData: (data:string) => {
+    },
+    drawData: (data:{[key:string]: string[]}[]) => {
         const {CSInterface} = get();
-        const {newPageNames} = get();
-        CSInterface.evalScript(`drawData(${data})`, (data:string) => { 
-            set((state)=>({...state, newPageNames: [...newPageNames, data]}))
+        CSInterface.evalScript(`drawData(${JSON.stringify(data)})`, () => { 
         })
+    },
+    setPageNames: (name:string[]) => {
+        set((state)=>({...state, pageNames: name}))
     }
 }))

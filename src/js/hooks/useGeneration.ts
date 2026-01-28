@@ -10,6 +10,10 @@ export const useGeneration = (dataBase:Map<string, string[]>) => {
     const vdpItems = useCSInterface((state)=> state.vdpItems);
     const getActiveFrames = useCSInterface((state)=> state.getActiveFrames);
     const drawData = useCSInterface((state)=> state.drawData);
+    const pageNames = useCSInterface((state) => state.pageNames);
+    const setPageNames = useCSInterface((state)=> state.setPageNames);
+    const savePdf = useCSInterface((state)=> state.savePdf);
+    const tempFolderPath = useCSInterface((state)=> state.tempFolderPath);
     // const activeFrames = useCSInterface((state)=> state.activeFrames);
     // const [activeFramesNames, setActiveFramesNames] = useState<string[]>([]);
 
@@ -21,12 +25,20 @@ export const useGeneration = (dataBase:Map<string, string[]>) => {
     // },[activeFrames, activeFramesNames])
 
     const generation = () => {
-        saveBgTemplate(bgpath);
-        getActiveFrames();
-        processDBRows(dataBase, getRowCount(vdpItems, 0), (row)=>{
-            const data = JSON.stringify(row);
-            drawData(data);
-        })
+        try {
+            saveBgTemplate(bgpath);
+            getActiveFrames();
+            let fileNameCont: number = 1;
+            processDBRows(dataBase, getRowCount(vdpItems, 0), (row)=> {
+                const fileName: string = `${fileNameCont}`;
+                drawData(row);
+                savePdf(tempFolderPath, fileName);
+                setPageNames([...pageNames, fileName])
+                fileNameCont++
+            })
+        } catch (error) {
+            alert(error);
+        }
     }
 
     return {generation}

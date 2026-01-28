@@ -247,20 +247,32 @@ function savePdf(params){
 }
 
 function drawData(data){
-    var doc = app.activeDocument;
-    var rowData = JSON.parse(data);
-    if(!rowData || !doc) return;
-    var allItems = doc.layers[0].pageItems;
-    for (var i = 0; i < rowData.length; i++) {
-        var column = rowData[i];
-        var columnName = column.keys()[0]
-        for (var j = 0; j < allItems.length; j++) {
-            var item = allItems[j];
-            if (!item.locked && item.name === "VDP_" + columnName) {
-                item.filled = false;
-                pointText.name = "LABEL_" + data.newName;
+    try {
+        var doc = app.activeDocument;
+        var rowData = JSON.parse(data);
+        if(!rowData || !doc) return;
+        var allItems = doc.layers[0].pageItems;
+        for (var i = 0; i < rowData.length; i++) {
+            var column = rowData[i];
+            var columnName = column.keys()[0];
+            var index = 0;
+            for (var j = 0; j < allItems.length; j++) {
+                var item = allItems[j];
+                if (!item.locked && item.name === "VDP_" + columnName) {
+                    item.filled = false;
+                    item.getByName("LABEL_" + item.name).content = column[columnName][index];
+                    index++
+                    item.locked = true;
+                }
+            } 
+       }
+       for (var p = 0; p < allItems.length; p++) {
+        if(allItems[p].locked) {
+            allItems[p].locked = false;
+        }
+       }
+    } catch (error) {
+        alert(error)
+    }
 
-            }
-        } 
-   }
 }
