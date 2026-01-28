@@ -1,3 +1,28 @@
+function getObjectKeys(obj) {
+        var keys = [];
+        for (var key in obj) {
+            if (Object.prototype.hasOwnProperty.call(obj, key)) {
+                keys.push(key);
+            }
+        }
+        return keys;
+    };
+
+function findInGroup(groupObj, targetTypename) {
+    // pageItems внутри группы содержит все вложенные элементы
+    var children = groupObj.pageItems;
+    
+    for (var i = 0; i < children.length; i++) {
+        var item = children[i];
+        
+        // Проверяем имя и тип (например, "TextFrame" или "PathItem")
+        if (item.typename === targetTypename) {
+            return item;
+        }
+    }
+    return null; // Если ничего не нашли
+}
+
 
 function getActiveFrame() {
     var doc = app.activeDocument;
@@ -248,19 +273,36 @@ function savePdf(params){
 
 function drawData(data){
     try {
-        var doc = app.activeDocument;
+        // Проверяем, что data — это строка и не пустая
+        if (!data || typeof data !== 'string') {
+            return "Ошибка: data должна быть JSON строкой";
+        }
         var rowData = JSON.parse(data);
+        var doc = app.activeDocument;
         if(!rowData || !doc) return;
+
         var allItems = doc.layers[0].pageItems;
         for (var i = 0; i < rowData.length; i++) {
             var column = rowData[i];
-            var columnName = column.keys()[0];
+            var columnNames = getObjectKeys(column);
             var index = 0;
-            for (var j = 0; j < allItems.length; j++) {
+            for (var j = allItems.length -1 ; j > -1 ; j--) {
                 var item = allItems[j];
-                if (!item.locked && item.name === "VDP_" + columnName) {
-                    item.filled = false;
-                    item.getByName("LABEL_" + item.name).content = column[columnName][index];
+                if (!item.locked && item.name === "VDP_" + columnNames[0]) {
+                    var titleText = findInGroup(item, "TextFrame");   
+                    var bgShape = findInGroup(item, "PathItem");
+                    if(titleText) {
+                        titleText.contents = column[columnNames[0]][index];
+                        var charAttribs = titleText.textRange.characterAttributes;
+                        var textColor = new RGBColor();
+                        textColor.red = 0;
+                        textColor.green = 0;
+                        textColor.blue = 0;
+                        charAttribs.fillColor = textColor;
+                    }
+                    if(bgShape) {
+                        bgShape.remove()
+                    }
                     index++
                     item.locked = true;
                 }

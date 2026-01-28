@@ -11,6 +11,7 @@ import { range } from "../lib/utils/range";
 import { useCSInterface } from "../store/useCSInterface";
 import { ProgressBar } from "../components/ProgressBar";
 import { useProgressStore } from "../store/useProgress";
+import { useGeneration } from "../hooks/useGeneration";
 
 type Row = {
   [key: string]: string
@@ -106,6 +107,7 @@ export const App = () => {
   const tempFolderPath = useCSInterface((state) => state.tempFolderPath);
   const savePdf = useCSInterface((state) => state.savePdf);
   const setProgress = useProgressStore((state) => state.setProgress);
+  const {generation} = useGeneration(dataBase);
   useEffect(() => {
   if(firstRender.current) return;
     initCS();
@@ -114,7 +116,7 @@ export const App = () => {
 
   useEffect(()=>{
     if(!isGenerate) return;
-    saveTemplate(bgpath);
+    generation();
   }, [isGenerate])
 
 
@@ -297,7 +299,7 @@ export const App = () => {
           : "ГЕНЕРИРОВАТЬ"
         }
         </button>
-        <button onClick={()=>{savePdf(tempFolderPath, 'test.pdf')}}>savepdf</button>
+        {/* <button onClick={()=>{savePdf(tempFolderPath, 'test.pdf')}}>savepdf</button> */}
         {/* <ProgressBar /> */}
     </main>
   );

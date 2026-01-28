@@ -134,7 +134,6 @@ export const useCSInterface = create<UseCSInterface>((set, get) => ({
 
         const script = `exportBackgroundTemplate('${params}')`;
         CSInterface.evalScript(script, (data:string) => { 
-            alert(data) 
             set((state)=>({...state, bgpath: filePath}))
         })
     },
@@ -150,11 +149,12 @@ export const useCSInterface = create<UseCSInterface>((set, get) => ({
             tempPath: filePath + '/' + fileName,
         }
         const script = `savePdf('${JSON.stringify(params)}')`;
-        CSInterface.evalScript(script, (data:string) => {alert(data)})
+        CSInterface.evalScript(script, (data:string) => {})
     },
     drawData: (data:{[key:string]: string[]}[]) => {
         const {CSInterface} = get();
-        CSInterface.evalScript(`drawData(${JSON.stringify(data)})`, () => { 
+        const newItem = JSON.stringify(data)
+            CSInterface.evalScript(`drawData(${JSON.stringify(newItem)})`, () => { 
         })
     },
     setPageNames: (name:string[]) => {
