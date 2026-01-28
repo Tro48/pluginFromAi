@@ -106,7 +106,6 @@ export const App = () => {
   const tempFolderPath = useCSInterface((state) => state.tempFolderPath);
   const savePdf = useCSInterface((state) => state.savePdf);
   const setProgress = useProgressStore((state) => state.setProgress);
-  const setGenerating = useProgressStore((state) => state.setGenerating);
   useEffect(() => {
   if(firstRender.current) return;
     initCS();

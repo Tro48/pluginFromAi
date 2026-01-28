@@ -13,6 +13,7 @@ interface UseCSInterface {
     vdpItems: string[],
     bgpath: string,
     tempFolderPath: string,
+    newPageNames: string[],
     init: () => void,
     getActiveFrames: () => void,
     saveDataBase: (db: Map<string, string[]>) => void,
@@ -21,12 +22,14 @@ interface UseCSInterface {
     saveBgTemplate: (filePath:string) => void,
     duplicateLastArtboard: () => void,
     savePdf: (filePath: string, fileName: string) => void,
+    drawData: (data:string) => void
 }
 
 export const useCSInterface = create<UseCSInterface>((set, get) => ({
     CSInterface: new CSInterface(),
     activeFrames: [],
     vdpItems: [],
+    newPageNames: [],
     bgpath: path.join(tempFolder, 'ai_bg_template.pdf').replace(/\\/g, '/'),
     tempFolderPath: path.join(tempFolder, 'ai_temp').replace(/\\/g, '/'),
     init: () => {
@@ -149,4 +152,11 @@ export const useCSInterface = create<UseCSInterface>((set, get) => ({
         const script = `savePdf('${JSON.stringify(params)}')`;
         CSInterface.evalScript(script, (data:string) => {alert(data)})
 },
+    drawData: (data:string) => {
+        const {CSInterface} = get();
+        const {newPageNames} = get();
+        CSInterface.evalScript(`drawData(${data})`, (data:string) => { 
+            set((state)=>({...state, newPageNames: [...newPageNames, data]}))
+        })
+    }
 }))

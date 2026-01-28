@@ -213,6 +213,7 @@ function exportBackgroundTemplate(params) {
 
         // Отправляем ссылку в самый низ
         placedBg.zOrder(ZOrderMethod.SENDTOBACK);
+        placedBg.locked = true;
 
         // 6. Показываем все оставшиеся элементы
         for (var s = 0; s < vdpItemsElements.length; s++) {
@@ -243,4 +244,23 @@ function savePdf(params){
     } catch (error) {
         return "JSX Error: " + error.message;
     }
+}
+
+function drawData(data){
+    var doc = app.activeDocument;
+    var rowData = JSON.parse(data);
+    if(!rowData || !doc) return;
+    var allItems = doc.layers[0].pageItems;
+    for (var i = 0; i < rowData.length; i++) {
+        var column = rowData[i];
+        var columnName = column.keys()[0]
+        for (var j = 0; j < allItems.length; j++) {
+            var item = allItems[j];
+            if (!item.locked && item.name === "VDP_" + columnName) {
+                item.filled = false;
+                pointText.name = "LABEL_" + data.newName;
+
+            }
+        } 
+   }
 }
