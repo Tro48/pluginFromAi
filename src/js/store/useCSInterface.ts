@@ -23,7 +23,8 @@ interface UseCSInterface {
     duplicateLastArtboard: () => void,
     savePdf: (filePath: string, fileName: string) => void,
     drawData: (data:{[key:string]: string[]}[]) => void,
-    setPageNames: (name:string[]) => void
+    setPageNames: (name:string[]) => void,
+    saveDialog: (collback:(filePath:string)=>void) => void
 }
 
 export const useCSInterface = create<UseCSInterface>((set, get) => ({
@@ -84,7 +85,6 @@ export const useCSInterface = create<UseCSInterface>((set, get) => ({
                 const row: Record<string, string> = {};
                 for (const header of headers) {
                   const columnValues = db.get(header);
-                  // if(!columnValues?.[rowIndex]) return
                   row[header] = columnValues?.[rowIndex] ?? '';
                 }
                 csvData.push(row);
@@ -159,5 +159,9 @@ export const useCSInterface = create<UseCSInterface>((set, get) => ({
     },
     setPageNames: (name:string[]) => {
         set((state)=>({...state, pageNames: name}))
+    },
+    saveDialog: (collback:(filePath:string)=>void) => {
+        const {CSInterface} = get();
+        CSInterface.evalScript(`File.saveDialog("Сохранить pdf", "*.pdf").fsName`, collback)
     }
 }))

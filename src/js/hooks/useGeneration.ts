@@ -1,7 +1,8 @@
-// import { useEffect, useState } from "react";
+import { useState } from "react";
 import { getRowCount } from "../lib/utils/getRowCount";
 import { processDBRows } from "../lib/utils/processDBRows";
 import { useCSInterface } from "../store/useCSInterface";
+import { mergeAndCleanup } from "../lib/utils/mergeAndCleanupPdf";
 
 
 export const useGeneration = (dataBase:Map<string, string[]>) => {
@@ -14,18 +15,13 @@ export const useGeneration = (dataBase:Map<string, string[]>) => {
     const setPageNames = useCSInterface((state)=> state.setPageNames);
     const savePdf = useCSInterface((state)=> state.savePdf);
     const tempFolderPath = useCSInterface((state)=> state.tempFolderPath);
-    // const activeFrames = useCSInterface((state)=> state.activeFrames);
-    // const [activeFramesNames, setActiveFramesNames] = useState<string[]>([]);
+    const saveDialog = useCSInterface((state)=> state.saveDialog);
+    const [isGenerate, setIsGenerate] = useState(false);
 
-    // useEffect(()=>{
-    //     if (!activeFrames.length) return;
-    //     activeFrames.forEach((frame)=>{
-    //         setActiveFramesNames([...activeFramesNames, frame.name])
-    //     })
-    // },[activeFrames, activeFramesNames])
 
     const generation = () => {
         try {
+            setIsGenerate(true);
             saveBgTemplate(bgpath);
             getActiveFrames();
             let fileNameCont: number = 1;
@@ -36,10 +32,23 @@ export const useGeneration = (dataBase:Map<string, string[]>) => {
                 setPageNames([...pageNames, fileName])
                 fileNameCont++
             })
+            saveDialog((fileSavePath) =>{
+                if (fileSavePath && fileSavePath !== 'null') {
+                    try {
+                        mergeAndCleanup(tempFolderPath, fileSavePath).then(()=>{
+                            setPageNames([])
+                        });
+                        
+                    } catch(err) {
+                        alert(err)
+                    }
+                  }
+            })
+            setIsGenerate(false);
         } catch (error) {
             alert(error);
         }
     }
 
-    return {generation}
+    return {generation, isGenerate}
 }
