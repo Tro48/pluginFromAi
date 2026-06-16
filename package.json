@@ -36,7 +36,7 @@
     "prettier": "^3.7.4",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
-    "react-router-dom": "^7.12.0",
+    "react-router-dom": "^7.17.0",
     "unplugin-parcel-macros": "^0.1.1",
     "zustand": "^5.0.10"
   },
