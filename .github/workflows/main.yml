@@ -39,7 +39,7 @@ jobs:
       - name: Build ZXP package
         run: npm run zxp
 
-      # Короткий SHA для имени артефакта — различает сборки из разных коммитов.
+      # Короткий SHA для имени артефакта/релиза — различает сборки из разных коммитов.
       - name: Set short SHA
         id: sha
         run: echo "short=$(echo ${{ github.sha }} | cut -c1-7)" >> $GITHUB_OUTPUT
@@ -59,8 +59,25 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      # GitHub Release — только для тегов (релизный процесс).
-      - name: GitHub Release
+      # GitHub Release при пуше в main: prerelease-черновик с SHA в имени,
+      # чтобы различать сборки разных коммитов (тега ещё нет).
+      - name: GitHub Release (main branch)
+        uses: softprops/action-gh-release@v2
+        if: github.ref == 'refs/heads/main'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tag_name: dev-${{ steps.sha.outputs.short }}
+          name: Dev Build ${{ steps.sha.outputs.short }}
+          body: |
+            Сборка из коммита ${{ github.sha }}
+
+            [Открыть запуск](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})
+          prerelease: true
+          files: "./dist/zxp/*"
+
+      # GitHub Release для тегов — полноценный релиз (tag = версия).
+      - name: GitHub Release (tag)
         uses: softprops/action-gh-release@v2
         if: startsWith(github.ref, 'refs/tags/')
         env:
