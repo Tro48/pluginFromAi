@@ -36,18 +36,21 @@ jobs:
       - name: Install dependencies
         run: npm i --legacy-peer-deps
 
-      # ZXP — подписанный установочный пакет для ZXPInstaller.
-      - name: Build ZXP package
-        run: npm run zxp
-
       # Portable-папка расширения (НЕ подписанная).
       # Это распакованная папка dist/cep со всем содержимым (manifest, .debug, jsx, main).
       # Кладётся напрямую в CEP/extensions и работает как dev-режим —
       # НЕ требует установки через ZXPInstaller и НЕ требует правки реестра,
       # если уже включён PlayerDebugMode (он нужен для любого неподписанного расширения).
       # Сценарий: на рабочем ПК нет кодовой базы и npm — только распаковал и запустил.
+      # ВАЖНО: build запускается ПЕРВЫМ, т.к. оба скрипта (build и zxp) начинаются с
+      # `rimraf dist/*` и затирают dist. Сначала собираем portable (dist/cep), потом
+      # zxp (dist/zxp) — после чего обе папки существуют одновременно.
       - name: Build portable (unsigned) extension folder
         run: npm run build
+
+      # ZXP — подписанный установочный пакет для ZXPInstaller.
+      - name: Build ZXP package
+        run: npm run zxp
 
       # Короткий SHA для имени артефакта/релиза — различает сборки из разных коммитов.
       - name: Set short SHA
