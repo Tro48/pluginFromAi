@@ -36,8 +36,18 @@ jobs:
       - name: Install dependencies
         run: npm i --legacy-peer-deps
 
+      # ZXP — подписанный установочный пакет для ZXPInstaller.
       - name: Build ZXP package
         run: npm run zxp
+
+      # Portable-папка расширения (НЕ подписанная).
+      # Это распакованная папка dist/cep со всем содержимым (manifest, .debug, jsx, main).
+      # Кладётся напрямую в CEP/extensions и работает как dev-режим —
+      # НЕ требует установки через ZXPInstaller и НЕ требует правки реестра,
+      # если уже включён PlayerDebugMode (он нужен для любого неподписанного расширения).
+      # Сценарий: на рабочем ПК нет кодовой базы и npm — только распаковал и запустил.
+      - name: Build portable (unsigned) extension folder
+        run: npm run build
 
       # Короткий SHA для имени артефакта/релиза — различает сборки из разных коммитов.
       - name: Set short SHA
@@ -46,7 +56,15 @@ jobs:
         shell: bash
 
       - name: List built artifacts
-        run: Get-ChildItem -Path ./dist/zxp -Recurse
+        run: Get-ChildItem -Path ./dist -Recurse -Depth 1
+        shell: pwsh
+
+      # Упаковываем portable-папку в ZIP для удобного скачивания/распаковки.
+      # Содержимое кладётся в корень архива, чтобы при распаковке сразу
+      # получить папку com.VDGenerator.cep внутри CEP/extensions.
+      - name: Zip portable extension folder
+        run: |
+          Compress-Archive -Path ./dist/cep/* -DestinationPath ./VDGenerator-portable-${{ steps.sha.outputs.short }}.zip -CompressionLevel Optimal
         shell: pwsh
 
       # Артефакт скачивается из вкладки Actions → нужный запуск → Artifacts.
@@ -56,6 +74,15 @@ jobs:
         with:
           name: VDGenerator-zxp-${{ steps.sha.outputs.short }}
           path: ./dist/zxp/*
+          if-no-files-found: error
+          retention-days: 30
+
+      # Portable-папка (распакованное расширение) как отдельный артефакт.
+      - name: Upload portable extension artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: VDGenerator-portable-${{ steps.sha.outputs.short }}
+          path: ./VDGenerator-portable-${{ steps.sha.outputs.short }}.zip
           if-no-files-found: error
           retention-days: 30
 
@@ -82,9 +109,21 @@ jobs:
           body: |
             Сборка из коммита ${{ github.sha }}
 
+            ## Варианты установки
+            **Portable (без ZXPInstaller, без правки реестра):**
+            1. Скачай `VDGenerator-portable-*.zip`
+            2. Распакуй в `C:\Users\<user>\AppData\Roaming\Adobe\CEP\extensions\VDGenerator\`
+               (содержимое архива — в корень папки VDGenerator)
+            3. Перезапусти Illustrator. Нужен включённый PlayerDebugMode (как для dev-режима).
+
+            **ZXP (через ZXPInstaller):**
+            Скачай `com.VDGenerator.cep.zxp` и установи через ZXPInstaller.
+
             [Открыть запуск](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})
           prerelease: true
-          files: "./dist/zxp/*"
+          files: |
+            ./dist/zxp/*
+            ./VDGenerator-portable-${{ steps.sha.outputs.short }}.zip
 
       # GitHub Release для тегов — полноценный релиз (tag = версия).
       - name: GitHub Release (tag)
@@ -93,4 +132,6 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          files: "./dist/zxp/*"
+          files: |
+            ./dist/zxp/*
+            ./VDGenerator-portable-${{ steps.sha.outputs.short }}.zip
