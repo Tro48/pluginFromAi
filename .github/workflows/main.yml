@@ -1,9 +1,16 @@
-name: ZXP Release
+name: ZXP Build & Release
 
+# Триггеры:
+# - push в main: собирает ZXP и выкладывает как артефакт GitHub Actions
+#   (скачивается из вкладки Actions конкретного запуска) — для теста в Illustrator.
+# - push тега *.*.*: дополнительно создаёт GitHub Release с ZXP-файлом.
 on:
   push:
+    branches:
+      - main
     tags:
       - "*.*.*"
+  workflow_dispatch: # ручной запуск из вкладки Actions
 
 permissions:
   contents: write
@@ -15,22 +22,48 @@ jobs:
     strategy:
       matrix:
         node-version: [18.x]
+
     steps:
-      - uses: actions/checkout@v2
+      - name: Checkout
+        uses: actions/checkout@v4
+
       - name: Use Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v2
+        uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node-version }}
-      - run: npm i --legacy-peer-deps
-      - run: npm run zxp
+          cache: "npm"
 
+      - name: Install dependencies
+        run: npm i --legacy-peer-deps
+
+      - name: Build ZXP package
+        run: npm run zxp
+
+      # Короткий SHA для имени артефакта — различает сборки из разных коммитов.
+      - name: Set short SHA
+        id: sha
+        run: echo "short=$(echo ${{ github.sha }} | cut -c1-7)" >> $GITHUB_OUTPUT
+        shell: bash
+
+      - name: List built artifacts
+        run: Get-ChildItem -Path ./dist/zxp -Recurse
+        shell: pwsh
+
+      # Артефакт скачивается из вкладки Actions → нужный запуск → Artifacts.
+      # Этот ZXP ставится через ZXPInstaller / Anastasiy's Extension Manager.
+      - name: Upload ZXP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: VDGenerator-zxp-${{ steps.sha.outputs.short }}
+          path: ./dist/zxp/*
+          if-no-files-found: error
+          retention-days: 30
+
+      # GitHub Release — только для тегов (релизный процесс).
       - name: GitHub Release
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@v2
         if: startsWith(github.ref, 'refs/tags/')
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          SOURCE_NAME: ${{ steps.extract_names.outputs.SOURCE_NAME }}
-          SOURCE_BRANCH: ${{ steps.extract_names.outputs.SOURCE_BRANCH }}
-          SOURCE_TAG: ${{ steps.extract_names.outputs.SOURCE_TAG }}
         with:
           files: "./dist/zxp/*"

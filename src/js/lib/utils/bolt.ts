@@ -160,18 +160,32 @@ export const listenTS = <Key extends string & keyof EventTS>(
   event: Key,
   callback: (data: EventTS[Key]) => void,
   isLocal = true
-) => {
+): (() => void) => {
   const fullEvent = isLocal ? `${ns}.${event}` : event;
   const csi = new CSInterface();
-  // console.log(`listening to ${fullEvent}`);
-  const thisCallback = (e: { data: EventTS[Key] }) => {
-    callback(e.data);
+  // dispatchTS на обеих сторонах (ExtendScript и CEP) отправляет JSON.stringify(data),
+  // поэтому data приходит строкой — парсим здесь в типизированный объект.
+  const thisCallback = (e: { data: string | EventTS[Key] }) => {
+    let parsed: EventTS[Key];
+    try {
+      parsed =
+        typeof e.data === "string" ? JSON.parse(e.data) : (e.data as EventTS[Key]);
+    } catch {
+      parsed = e.data as EventTS[Key];
+    }
+    callback(parsed);
   };
 
   // remove any existing listeners
   csi.removeEventListener(fullEvent, thisCallback, null);
   // add the event listener
   csi.addEventListener(fullEvent, thisCallback);
+
+  // Возвращаем функцию отписки, чтобы вызывающий код мог очистить подписку
+  // (например, в useEffect React-компонента).
+  return () => {
+    csi.removeEventListener(fullEvent, thisCallback, null);
+  };
 };
 
 /**

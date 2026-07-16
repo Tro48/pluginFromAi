@@ -1,45 +1,46 @@
 import { useProgressStore } from "@/js/store/useProgress";
 import styles from './ProgressBar.module.css';
 import { useEffect } from "react";
+import { listenTS } from "@/js/lib/utils/bolt";
 
+/**
+ * Прогресс-бар генерации тиража.
+ *
+ * Обратный канал из ExtendScript: script.jsx шлёт CSEvent "generationProgress"
+ * на каждой итерации цикла (через PlugPlugExternalObject). Здесь мы подписываемся
+ * на это событие через listenTS и обновляем store прогресса.
+ *
+ * Заменяет закомментированный polling-подход, где прогресс считался вручную
+ * через setTimeout на каждый evalScript round-trip.
+ */
 export const ProgressBar = () => {
     const isGenerating = useProgressStore((state) => state.isGenerating);
     const progress = useProgressStore((state) => state.progress);
     const setProgress = useProgressStore((state) => state.setProgress);
+    const setGenerating = useProgressStore((state) => state.setGenerating);
 
-    // const startProcess = async (dataArray) => {
-    //     setGenerating(true);
-    //     const total = dataArray.length;
+    useEffect(() => {
+        // Подписка на прогресс из ExtendScript (один round-trip, события внутри цикла).
+        const unsubscribeProgress = listenTS("generationProgress", (data) => {
+            setProgress(data.percent);
+        });
 
-    //     for (let i = 0; i < total; i++) {
-    //         // 1. Обновляем прогресс в UI
-    //         const currentProgress = Math.round(((i + 1) / total) * 100);
-    //         setProgress(currentProgress);
+        // Завершение генерации — сбрасываем прогресс.
+        const unsubscribeComplete = listenTS("generationComplete", () => {
+            setProgress(100);
+        });
 
-    //         // 2. Вызываем ExtendScript для обработки ОДНОЙ строки
-    //         // Мы ждем завершения (Promise), прежде чем перейти к следующей
-    //         await new Promise((resolve) => {
-    //             const params = JSON.stringify(dataArray[i]);
-    //             csInterface.evalScript(`processSinglePage('${params}', ${i})`, () => {
-    //                 resolve();
-    //             });
-    //         });
+        // Ошибка генерации — показываем прогресс как есть (хук покажет alert).
+        const unsubscribeError = listenTS("generationError", () => {
+            setGenerating(false);
+        });
 
-    //         // 3. Небольшая пауза (0мс), чтобы React успел отрисовать прогрессбар
-    //         await new Promise(r => setTimeout(r, 0));
-    //     }
-        
-    //     setGenerating(false);
-    //     alert("Генерация завершена!");
-    // };
-
-    // useEffect(() => {
-    //     if (isGenerating) {
-    //         for (let i = 0; i <= 100; i++) {
-    //             setTimeout(() => { setProgress(i)}, 500);
-    //         }
-    //     }
-    // }, [isGenerating, progress]);
+        return () => {
+            unsubscribeProgress();
+            unsubscribeComplete();
+            unsubscribeError();
+        };
+    }, [setProgress, setGenerating]);
 
     return (
         <div className={styles.progress}>

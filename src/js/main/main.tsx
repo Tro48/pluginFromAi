@@ -97,7 +97,6 @@ export const App = () => {
   const [bgColor, setBgColor] = useState(settings.backgroundcolor);
   const [color, setColor] = useState(settings.color);
   const [fontSize, setFontSize] = useState<number>(settings.fontSize as number);
-  const [isGenerate, setIsGenerate] = useState(false);
   const [clearClick, setClearClick] = useState(false);
   const [newColumn, setNewColumn] = useState<Column | null>(null);
   const saveDataBase = useCSInterface((state)=>state.saveDataBase);
@@ -107,7 +106,16 @@ export const App = () => {
   const tempFolderPath = useCSInterface((state) => state.tempFolderPath);
   const savePdf = useCSInterface((state) => state.savePdf);
   const setProgress = useProgressStore((state) => state.setProgress);
-  const {generation} = useGeneration(dataBase);
+  const setGenerating = useProgressStore((state) => state.setGenerating);
+  const [optimizeMode, setOptimizeMode] = useState<"native" | "ghostscript">(() => {
+    try {
+      const saved = localStorage.getItem('vdp_optimizeMode');
+      return saved === "ghostscript" ? "ghostscript" : "native";
+    } catch {
+      return "native";
+    }
+  });
+  const {generation, previewFirst, isGenerate, setIsGenerate} = useGeneration(dataBase, settings, optimizeMode);
   useEffect(() => {
   if(firstRender.current) return;
     initCS();
@@ -116,8 +124,19 @@ export const App = () => {
 
   useEffect(()=>{
     if(!isGenerate) return;
+    setGenerating(true);
+    setProgress(0);
     generation();
   }, [isGenerate])
+
+  // Сохраняем режим оптимизации (настройка проекта тиража).
+  useEffect(() => {
+    try {
+      localStorage.setItem('vdp_optimizeMode', optimizeMode);
+    } catch {
+      // localStorage может быть недоступен
+    }
+  }, [optimizeMode])
 
 
   const heandButtonDwClick = () => {
@@ -294,13 +313,29 @@ export const App = () => {
           </div>
         </div>
       </section>
-      <button onClick={()=>{setIsGenerate(!isGenerate)}} className="">
-        { isGenerate? <span className="">ПОДОЖДИТЕ</span>
-          : "ГЕНЕРИРОВАТЬ"
-        }
+      <div className="optimizeBlock">
+        <label className="label" htmlFor="optimizeMode">Оптимизировать для тиража:</label>
+        <select
+          id="optimizeMode"
+          value={optimizeMode}
+          onChange={(e) => setOptimizeMode(e.target.value as "native" | "ghostscript")}
+        >
+          <option value="native">Нативно (до ~500)</option>
+          <option value="ghostscript">Ghostscript (1000+, сжатие)</option>
+        </select>
+      </div>
+      <ProgressBar />
+      <div className="generateBlock">
+        <button onClick={previewFirst} className="" disabled={isGenerate}>
+          Превью
         </button>
+        <button onClick={()=>{if(!isGenerate) setIsGenerate(true)}} className="" disabled={isGenerate}>
+          { isGenerate? <span className="">ПОДОЖДИТЕ</span>
+            : "ГЕНЕРИРОВАТЬ"
+          }
+        </button>
+      </div>
         {/* <button onClick={()=>{savePdf(tempFolderPath, 'test.pdf')}}>savepdf</button> */}
-        {/* <ProgressBar /> */}
     </main>
   );
 };
