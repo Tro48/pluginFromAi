@@ -9,10 +9,16 @@ const config: CEP_Config = {
   port: 3000,
   servePort: 5000,
   startingDebugPort: 8860,
-  extensionManifestVersion: 6.0,
-  requiredRuntimeVersion: 9.0,
+  // CEP 11 — современный runtime для Illustrator 2023 (27.x) — 2025 (29.x).
+  // Раньше было ExtensionManifest 6.0 / CSXS 9.0 (CEP 9, Illustrator 2021),
+  // из-за чего на новых Illustrator расширение не регистрировалось
+  // ("was not installed"). ExtensionManifest Version должен совпадать с
+  // RequiredRuntime CSXS-версией (требование CEP-Resources cookbook).
+  extensionManifestVersion: 11.0,
+  requiredRuntimeVersion: 11.0,
   hosts: [
-    { name: "ILST", version: "[0.0,99.9]" }, 
+    // Диапазон [25.0,99.9] покрывает Illustrator 2021–2025+ (продукт-версии 25–29).
+    { name: "ILST", version: "[25.0,99.9]" },
   ],
 
   type: "Panel",
