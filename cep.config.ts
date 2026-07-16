@@ -16,10 +16,14 @@ const config: CEP_Config = {
   ],
 
   type: "Panel",
-  iconDarkNormal: "./src/assets/light-icon.png",
-  iconNormal: "./src/assets/dark-icon.png",
-  iconDarkNormalRollOver: "./src/assets/light-icon.png",
-  iconNormalRollOver: "./src/assets/dark-icon.png",
+  // Иконки обязательны: vite-cep-plugin ВСЕГДА генерирует блок <Icons> в manifest
+  // и интерполирует undefined, если поля не заданы — это даёт битые ссылки
+  // <Icon>undefined</Icon>, из-за которых Illustrator отказывается ставить плагин.
+  // Путь ./assets/ — куда copyAssets кладёт файлы в пакете (без префикса src/).
+  iconDarkNormal: "./assets/light-icon.png",
+  iconNormal: "./assets/dark-icon.png",
+  iconDarkNormalRollOver: "./assets/light-icon.png",
+  iconNormalRollOver: "./assets/dark-icon.png",
   parameters: ["--v=0", "--enable-nodejs", "--mixed-context"],
   width: 600,
   height: 700,
@@ -52,7 +56,9 @@ const config: CEP_Config = {
     jsxBin: "off",
   },
   installModules: [],
-  copyAssets: [],
+  // Иконки копируются в пакет по пути ./assets/ (на него же ссылается manifest).
+  // copyFiles копирует src/<asset> → dist/cep/<asset>.
+  copyAssets: ["assets/dark-icon.png", "assets/light-icon.png"],
   copyZipAssets: [],
 };
 export default config;
